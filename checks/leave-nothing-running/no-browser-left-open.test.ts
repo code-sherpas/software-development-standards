@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 // This is the automated check of «Leave Nothing Running» for browsers: on
 // 2026-10-28 `browser_close` left a Chromium window and its Playwright worker
 // open on the developer's screen. What it must tell apart is narrow — a
-// visible browser THIS session opened, not a headless e2e run and never
-// another session's, even one working in the same checkout — and a mistake
+// browser THIS session opened, visible or headless, and never another
+// session's, even one working in the same checkout — and a mistake
 // either way is silent: it never fires, or it points an agent at somebody
 // else's window. The process table is injected through
 // BROWSER_GUARD_PROCESSES, one `pid<TAB>ppid<TAB>session<TAB>command line` per
@@ -21,6 +21,8 @@ import { fileURLToPath } from "node:url";
 
 const CHECK = join(dirname(fileURLToPath(import.meta.url)), "no-browser-left-open.sh");
 const CHROME = "/home/someone/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome";
+const HEADLESS_SHELL =
+  "/home/someone/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell";
 const MAC_CHROMIUM =
   "/Users/someone/Library/Caches/ms-playwright/chromium-1248/chrome-mac/Chromium.app/Contents/MacOS/Chromium";
 
@@ -60,17 +62,17 @@ function runCheck(
 }
 
 describe("no-browser-left-open check", () => {
-  it("reports a visible browser this session opened that is still open", () => {
+  it("reports a browser this session opened that is still running", () => {
     const { status, output: reason } = runCheck([row(41, 111, "-", `${CHROME} --user-data-dir=/tmp/x`)]);
 
     assert.equal(status, 0);
     assert.match(reason, /PID 41/);
     // What was found, not the rule: the runner puts the standard's name and
     // link in front of it.
-    assert.match(reason, /^A visible Playwright browser this session opened is still open/);
+    assert.match(reason, /^A Playwright browser this session opened is still running/);
     // A decision, not an order: a window still needed stays open, said in the reply.
     assert.match(reason, /If nothing needs it, close it/);
-    assert.match(reason, /If you keep it, say in your reply which window and why/);
+    assert.match(reason, /If you keep it, say in your reply which browser and why/);
   });
 
   for (const [description, processes] of [
@@ -82,11 +84,15 @@ describe("no-browser-left-open check", () => {
       ],
     ],
     ["on a Mac", [row(42, 111, "-", `${MAC_CHROMIUM} --no-first-run`)]],
+    // Headless counts since agents' browser tools start headless by default: the
+    // browser `browser_close` leaves behind is then one nobody sees.
+    ["headless, as an agent's browser tool now starts it", [row(46, 111, "-", `${CHROME} --headless --no-sandbox`)]],
+    ["as Chromium's headless shell", [row(46, 111, "-", `${HEADLESS_SHELL} --headless`)]],
   ] as const) {
     it(`reports a browser opened ${description}`, () => {
       const { output } = runCheck([...processes]);
 
-      assert.match(output, /^A visible Playwright browser/);
+      assert.match(output, /^A Playwright browser this session opened/);
     });
   }
 
@@ -98,10 +104,6 @@ describe("no-browser-left-open check", () => {
       [row(32, 111, ANOTHER_SESSION, "node other.ts"), row(44, 32, "-", CHROME)],
     ],
     ["no ancestor says which session opened it", [row(45, 1, "-", CHROME)]],
-    [
-      "the browser is headless, as e2e runs are",
-      [row(46, 111, "-", `${CHROME} --headless --no-sandbox`)],
-    ],
     ["it is one of the browser's own children", [row(47, 111, "-", `${CHROME} --type=renderer`)]],
     ["it is the crash reporter", [row(48, 111, "-", `${CHROME}_crashpad_handler --monitor-self`)]],
     ["it is not Playwright's", [row(49, 111, "-", "/usr/bin/google-chrome --no-first-run")]],
