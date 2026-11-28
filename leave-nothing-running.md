@@ -82,7 +82,7 @@ A check covers the resources it knows how to detect. What it does not detect sti
 
 The checks of this standard live in this repository, next to it — see [Automated checks](README.md#automated-checks):
 
-- `checks/leave-nothing-running/no-browser-left-open.sh` — a visible Playwright browser this session opened, still open when the turn or a sub-agent's run ends.
+- `checks/leave-nothing-running/no-browser-left-open.sh` — a Playwright browser this session opened, visible or headless, still running when the turn or a sub-agent's run ends.
 - `checks/leave-nothing-running/no-server-left-listening.sh` — a process this session's agent started, still listening on a TCP port when the turn or a sub-agent's run ends: a development server, a watcher, a preview. What Claude Code runs for itself, such as an MCP server, is not counted.
 - `checks/leave-nothing-running/ask-before-archiving.sh` — the agent is about to archive a Claude Desktop session with `archive_session`, and the person is asked first, also in auto mode. The check cannot see the state of the sessions that one started, so it asks **every time**, even when all of them have finished their task; the agent's job is to tell the person which have and which have not before they answer.
 

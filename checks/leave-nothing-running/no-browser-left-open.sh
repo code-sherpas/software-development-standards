@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # The check of «Leave Nothing Running» for the one kind of resource it can
-# detect: an agent does not hand control back with a visible Playwright
-# browser it opened still open. checks/checks.tsv says when it runs; the
-# contract every check keeps is in the README's «Automated checks». The rule
-# lives in the standard, not here: the message below says only what was
-# found and what to decide, and the runner puts the standard's name and link
-# in front of it.
+# detect: an agent does not hand control back with a Playwright browser it
+# opened still running, visible or headless. checks/checks.tsv says when it
+# runs; the contract every check keeps is in the README's «Automated checks».
+# The rule lives in the standard, not here: the message below says only what
+# was found and what to decide, and the runner puts the standard's name and
+# link in front of it.
 #
 # Measured 2026-10-28: after the Playwright MCP's `planner_setup_page`,
 # `browser_close` answered «No open tabs» and left the Chromium window and its
@@ -22,9 +22,14 @@
 # itself a filtered environment without it, hence the walk up. A browser with
 # no such ancestor is nobody's here, and is never pointed at.
 #
-# Only Playwright's Chromium (under `ms-playwright`) counts, the browser itself
-# rather than a `--type=` child or the crash reporter, and only a visible one:
-# an e2e run's are `--headless` and may be running on purpose.
+# Only Playwright's Chromium (under `ms-playwright`) counts — the full browser
+# or its headless shell — the browser itself rather than a `--type=` child or
+# the crash reporter. Headless ones count too, since 2026-11-29: once agents'
+# browser tools started headless by default (see «Driving a Browser as an
+# Agent»), the browser `browser_close` leaves behind became one nobody sees,
+# holding memory and CPU on a shared machine. An e2e run in the foreground has
+# ended by the time the turn does, and one left in the background is exactly
+# what the standard asks the agent to decide on and say.
 #
 # It asks for a decision, not for a close: a window the agent still needs —
 # the person is looking at it, or the next turn goes on using it — stays open,
@@ -70,14 +75,14 @@ parent_of() {
   printf '%s\n' "$table" | awk -F '\t' -v pid="$1" '$1 == pid { print $2; exit }'
 }
 
-visible_browsers="$(printf '%s\n' "$table" | awk -F '\t' '
-  $4 ~ /ms-playwright/ && $4 !~ /--type=/ && $4 !~ /--headless/ {
+browsers="$(printf '%s\n' "$table" | awk -F '\t' '
+  $4 ~ /ms-playwright/ && $4 !~ /--type=/ {
     binary = $4; sub(/ --.*$/, "", binary)
-    if (binary ~ /\/(chrome|Chromium|Google Chrome for Testing)$/) print $1
+    if (binary ~ /\/(chrome|chrome-headless-shell|Chromium|Google Chrome for Testing)$/) print $1
   }')"
 
 left_open=""
-for browser in $visible_browsers; do
+for browser in $browsers; do
   pid="$browser"
   for _ in $(seq 1 64); do
     [ -n "$pid" ] && [ "$pid" -gt 1 ] || break
@@ -93,4 +98,4 @@ done
 left_open="$(printf '%s\n' $left_open | sort -n | paste -sd ',' - | sed 's/,/, /g')"
 [ -z "$left_open" ] && exit 0
 
-printf '%s\n' "A visible Playwright browser this session opened is still open (PID ${left_open}). Decide before ending the turn. If nothing needs it, close it: browser_close, and if the window is still there, end that browser and the Playwright worker or script that launched it. If you keep it, say in your reply which window and why."
+printf '%s\n' "A Playwright browser this session opened is still running (PID ${left_open}), visible or headless: a headless one shows nothing on screen and still holds memory and CPU. Decide before ending the turn. If nothing needs it, close it: browser_close, and if it is still running, end that browser and the Playwright worker or script that launched it. If you keep it, say in your reply which browser and why."
