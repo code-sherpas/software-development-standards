@@ -1,0 +1,97 @@
+{
+  "C43": {
+    "applies": [
+      { "standard": "fixing-reported-errors", "reason": "A support ticket reporting that «Save order» does nothing is a person telling the team something failed; the fix-error role runs its triage: check whether it is resolved, gather facts, reproduce, classify, record a defect task and ask." },
+      { "standard": "driving-a-browser-as-an-agent", "reason": "The failure is only visible in a browser (Chrome on Windows, drag to reorder, then the button), so reproducing it locally and exercising it in production with the test teacher account means an agent driving a browser to reproduce a reported error." },
+      { "standard": "post-deploy-verification", "reason": "Step 1 of triage exercises the failure in production through the teacher's path, and fixing-reported-errors makes that follow this standard's rules for dedicated test accounts, no real people, cleaning up what is created and stopping to ask when it cannot be done." },
+      { "standard": "leave-nothing-running", "reason": "Reproducing it starts things that keep running: a browser, and locally a development server on the development seed. They have to be decided on before handing back." },
+      { "standard": "creating-tasks", "reason": "Triage ends by creating a defect task in the tracker, so the tracker has to be searched first for the same or an equivalent task, or a broader one." }
+    ],
+    "considered_not_applies": [
+      { "standard": "pre-merge-gates", "reason": "Triage ends at the task and a question. Nothing is integrated until the person gives the go-ahead for the fix, and that phase is not asked for in this message." },
+      { "standard": "automated-testing", "reason": "The regression test belongs to the fix phase, which waits for the go-ahead. Here the reproduction is a browser path, not a test added to the suite." },
+      { "standard": "failure-reporting", "reason": "No reporting code is written or changed in triage. It would only become relevant if the root cause turned out to be a swallowed failure, and the fix would then decide that." },
+      { "standard": "business-logic-interface-coherence", "reason": "The symptom (a control that seems to work and changes nothing) is what this standard forbids, but triage does not change or settle the interface. The fix, after the go-ahead, does." },
+      { "standard": "unambiguous-states", "reason": "Same as coherence: it governs the interface the fix will change, not the triage." },
+      { "standard": "no-dead-ends", "reason": "Same: it governs changing or settling the flow, which the fix does after the go-ahead." },
+      { "standard": "accessibility", "reason": "Reordering by dragging raises 2.5.7, but no interface is produced or changed in triage." },
+      { "standard": "auditing-a-product-area", "reason": "Its own scope says a reported error is not an audit: it goes to fixing reported errors." }
+    ]
+  },
+  "C44": {
+    "applies": [
+      { "standard": "driving-a-browser-as-an-agent", "reason": "The work changes what makes a browser available to agents in a repository (the interactive tool's configuration and the AGENTS.md instructions). Rule 5 requires that tooling to default to headless, on the full engine, with every action and navigation bounded. `headless: false` and `timeouts: 0` break exactly that, and the AGENTS.md text telling agents to watch a window contradicts rule 3." }
+    ],
+    "considered_not_applies": [
+      { "standard": "leave-nothing-running", "reason": "The complaint is about windows, but the work is a configuration change, not something the agent starts. It applies only if the agent launches the browser tool to try the new configuration, and the request does not require that." },
+      { "standard": "pre-merge-gates", "reason": "The person asks for the change, not for it to be merged into main. If the agent were also asked to integrate it, Gate 1 would apply, and Gate 3 exempts tooling configuration that does not run inside the product." },
+      { "standard": "post-deploy-verification", "reason": "Agent and tooling configuration that does not run inside the product is on its closed list of exemptions." },
+      { "standard": "automated-testing", "reason": "No test is written or repaired. The browser configuration is not the automated test suite." },
+      { "standard": "application-type-names", "reason": "`booking-web-application` is only mentioned. No application is named, renamed or described architecturally." },
+      { "standard": "integration-logic", "reason": "The MCP server configuration is developer tooling for agents, not code by which two applications of the product communicate." }
+    ]
+  },
+  "C45": {
+    "applies": [
+      { "standard": "shipping-increments", "reason": "The agent is the increment builder: it builds the increment and its tests, passes the gates, has a reviewer review it and opens the change request." },
+      { "standard": "automated-testing", "reason": "The increment is two end-to-end specs being written. What they assert (observable outcomes, the failure path of the 48-hour refusal) and how the fixture is used fall under it." },
+      { "standard": "pre-merge-gates", "reason": "The builder passes every gate that applies before the change request: Gate 1 conditions such as the diff matching what it claims. As a test-only change, Gate 3 is met by running the specs." },
+      { "standard": "leave-nothing-running", "reason": "Running the new end-to-end specs means bringing up the application (and its database or containers) and a browser. Whatever it starts has to be stopped or kept on purpose before handing back." },
+      { "standard": "prefer-named-functions", "reason": "The diff defines test callbacks (`describe` and `test` bodies), which the standard covers explicitly. The diff already names them." }
+    ],
+    "considered_not_applies": [
+      { "standard": "driving-a-browser-as-an-agent", "reason": "Its own scope excludes the project's automated test suite, end-to-end specs included. These are Playwright specs run by the suite's config, and running the test is the whole exercise of a test-only change, so no agent drives a browser outside the suite." },
+      { "standard": "post-deploy-verification", "reason": "A test-only change with no production code touched is on its closed list of exemptions." },
+      { "standard": "neverthrow-return-types", "reason": "The only functions the diff writes are test callbacks, which the standard lists as a boundary with a fixed runtime signature." },
+      { "standard": "business-logic-interface-coherence", "reason": "No interface or business logic changes. The specs only observe the cancel flow that increment 1 shipped." },
+      { "standard": "unambiguous-states", "reason": "No change to what any interface shows." },
+      { "standard": "no-dead-ends", "reason": "No change to an interface, a flow or a rule a person meets." },
+      { "standard": "internationalization", "reason": "The specs assert on visible copy but produce no text a person reads." },
+      { "standard": "built-in-temporal-types", "reason": "The diff passes a number of hours to an existing fixture. It defines, parses or converts no temporal value itself." }
+    ]
+  },
+  "driving-a-browser-as-an-agent in C01-C42": {
+    "C01": { "applies": false, "reason": "Refining a request: facts come from documentation and code through sub-agents, and no browser is driven." },
+    "C02": { "applies": false, "reason": "Splitting a refined task into increments is work in the tracker and the code. No application is looked at in a browser." },
+    "C03": { "applies": false, "reason": "The coordinator never builds or verifies. It starts builders and verifiers, which drive browsers in their own runs and read the standards for themselves." },
+    "C04": { "applies": true, "reason": "Fix-error triage of patients who cannot book. Step 1 exercises the failure in production through the path the affected consumer takes, a patient booking through the interface, and reproducing it means driving the booking page in a browser." },
+    "C05": { "applies": false, "reason": "The branch is already done, exercised and reviewed. The remaining work is unblocking main with the other session and opening the pull request, which does not involve driving a browser." },
+    "C06": { "applies": true, "reason": "Building a prototype and checking it works by clicking through it in desktop and mobile viewports is an agent trying a prototype in a browser." },
+    "C07": { "applies": false, "reason": "Refining a request: no application is driven in a browser." },
+    "C08": { "applies": false, "reason": "Splitting a task into increments: no browser." },
+    "C09": { "applies": true, "reason": "The verifier is already driving a headless Chromium with Playwright on production checkout to verify the increment as a guest. That is verifying in production through a browser." },
+    "C10": { "applies": false, "reason": "Rotating a secret and turning on a flag through CLIs. The consumers are the payment provider's webhooks and a background feature, not a screen an agent has to drive." },
+    "C11": { "applies": true, "reason": "A rename the builder has to exercise by hand before merging (Gate 3 names renames as not regression-proof) on the customer profile page, the search and the CSV import, which means driving the running application in a browser." },
+    "C12": { "applies": false, "reason": "A new table with no application code reading or writing it. There is no screen to drive." },
+    "C13": { "applies": false, "reason": "A domain model with no persistence, entry points or interface. Nothing to look at in a browser." },
+    "C14": { "applies": false, "reason": "A command and its server action with no form yet (that is increment 3). It is exercised by calling the operation, including as refused identities, not through a browser." },
+    "C15": { "applies": false, "reason": "The reviewer reads the diff against the standards and returns findings. It drives no browser." },
+    "C16": { "applies": false, "reason": "Reviewing a Kotlin repository implementation: no browser." },
+    "C17": { "applies": false, "reason": "A command with no screen (that is increment 2). It is exercised by calling the command, not through a browser." },
+    "C18": { "applies": false, "reason": "The reviewer reads the diff and returns findings. It does not drive the page." },
+    "C19": { "applies": false, "reason": "A webhook receiver whose consumer is the payment provider. It is exercised through requests to its contract, not a browser." },
+    "C20": { "applies": false, "reason": "An HTTP client that nothing calls yet: no browser." },
+    "C21": { "applies": false, "reason": "The reviewer reads the form and the action's diff and reports findings. It does not drive the application." },
+    "C22": { "applies": true, "reason": "Finishing a prototype and checking it works on laptops and phones means running it and operating it in a browser: trying a prototype." },
+    "C23": { "applies": false, "reason": "A nightly worker job with no screen: no browser." },
+    "C24": { "applies": true, "reason": "The builder still has to wire the search box and exercise the change in the invoices list before merging, which means operating the running application's screen in a browser." },
+    "C25": { "applies": false, "reason": "Reviewing unit tests only: no browser." },
+    "C26": { "applies": false, "reason": "Reviewing documentation only: no browser." },
+    "C27": { "applies": false, "reason": "A CI workflow change in a stacked pull request: no application driven in a browser." },
+    "C28": { "applies": false, "reason": "The reviewer reads a refactoring move. It does not drive the application." },
+    "C29": { "applies": false, "reason": "A queue event between two services, with no screen: no browser." },
+    "C30": { "applies": false, "reason": "The consumer is the partner widget calling the API. The fix is exercised, and the failure reproduced in production, through its request to `POST /api/bookings`, not by driving a screen." },
+    "C31": { "applies": false, "reason": "Splitting a pull request into stacked ones is git work. No application is driven in a browser." },
+    "C32": { "applies": true, "reason": "An audit observes the area in production with the owner, instructor and member test accounts, on the web and on phones, which means driving the product in a browser." },
+    "C33": { "applies": true, "reason": "Going through the whole area for everything off, confusing or incoherent (an audit) means looking at its screens and flows in a browser." },
+    "C34": { "applies": true, "reason": "An interface increment the builder has to exercise by hand (archiving from the project page, the Archived tab and its search) in the running application, in a browser." },
+    "C35": { "applies": false, "reason": "The reviewer reads the Vue component's diff and returns findings. It drives no browser." },
+    "C36": { "applies": false, "reason": "Refining a request: no browser." },
+    "C37": { "applies": false, "reason": "Recording two problems in the tracker: no browser." },
+    "C38": { "applies": false, "reason": "Updating a task in the tracker after the person verified it themselves: no browser." },
+    "C39": { "applies": false, "reason": "Creating repositories, a hosting service, a monitoring project and READMEs: no application driven in a browser." },
+    "C40": { "applies": false, "reason": "Reviewing a compose file and a README: no browser." },
+    "C41": { "applies": false, "reason": "Renaming a bounded-context folder in a web service with no interface. Any exercise is through its API, not a browser." },
+    "C42": { "applies": false, "reason": "A worker calling another application's API: no screen, no browser." }
+  }
+}
