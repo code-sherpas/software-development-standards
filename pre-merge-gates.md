@@ -133,7 +133,7 @@ Three things make this worth its own condition rather than a footnote:
 - A partial run. If any step could not be executed, the plan was not executed. Say which step and treat it as the blocked case below.
 - Your own reasoning that the step would obviously pass.
 
-**Executing it must be reliable, not merely attempted.** A step that you ran but whose outcome you could not actually observe — a screenshot you never looked at, a page you assumed rendered, a flow you drove blind — has not been executed. Prefer refusing to claim it over claiming it weakly.
+**Executing it must be reliable, not merely attempted.** A step that you ran but whose outcome you could not actually observe — a screenshot you never looked at, a page you assumed rendered, a flow you drove blind — has not been executed. Prefer refusing to claim it over claiming it weakly. When the plan runs in a browser an agent drives, drive it as [Post-Deploy Verification](post-deploy-verification.md#driving-a-browser-as-an-agent) says: every step with a time limit, the path scripted, a full browser engine.
 
 **If the plan fails, the merge is off.** Fix the change and run the plan again from the top. Do not merge and follow up later, and do not reinterpret the failure as a flaw in the plan without saying so explicitly and getting agreement.
 
