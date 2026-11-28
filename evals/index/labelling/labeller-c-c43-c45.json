@@ -1,0 +1,97 @@
+{
+  "C43": {
+    "applies": [
+      { "standard": "fixing-reported-errors", "reason": "A support-inbox report that saving the lesson order silently fails is a report that something failed; the fix-error role runs its triage (already resolved?, gather facts, reproduce, classify, task, ask) and then the fix." },
+      { "standard": "driving-a-browser-as-an-agent", "reason": "Reproducing the error and exercising it in production as qa-teacher (Step 1 and Step 7 of fixing reported errors) means driving a browser through the course page's drag-and-save; the scope names reproducing a reported error and verifying in production explicitly." },
+      { "standard": "creating-tasks", "reason": "Step 4 of fixing reported errors creates a defect task in the tracker, which must first be searched for the same, equivalent or broader work." },
+      { "standard": "leave-nothing-running", "reason": "Reproducing locally against the development seed starts a dev server and a browser that keep running; they must be stopped or kept on purpose before handing back." },
+      { "standard": "post-deploy-verification", "reason": "Fixing reported errors exercises the failure in production under this standard's rules for test accounts and data (qa-teacher in «QA School»), and the fix is only closed once its deploy is confirmed live and the failure no longer reproduces there." },
+      { "standard": "pre-merge-gates", "reason": "The fix-error role carries the fix through to the main branch once the person says go (Step 6), and every route into main must pass the gates, including exercising the change by hand." },
+      { "standard": "automated-testing", "reason": "Step 6 requires a regression test at the layer that owns the violated rule, so a test is written as part of the fix." }
+    ],
+    "considered_not_applies": [
+      { "standard": "accessibility", "reason": "Reordering by dragging is near 2.5.7, but the work is to find and fix why the save fails; nothing in the report says the fix changes the interface, and whether it does depends on a root cause not yet known." },
+      { "standard": "business-logic-interface-coherence", "reason": "The silent failure looks like an unhandled outcome, but the case does not settle that the fix touches the interface or the logic it exposes; it applies only if triage places the fix there." },
+      { "standard": "unambiguous-states", "reason": "Same reason: the button greying and coming back is a symptom; whether the fix changes what the interface shows is unknown until the root cause is established." },
+      { "standard": "no-dead-ends", "reason": "Same reason: the change's layer is not known from the report." },
+      { "standard": "failure-reporting", "reason": "No event in the tracker is a fact gathered in triage; deciding whether something should be reported is in scope only if the fix changes what is emitted to observability, which the case does not settle." },
+      { "standard": "auditing-a-product-area", "reason": "This is a reported error, which that standard explicitly excludes." },
+      { "standard": "collaborating-across-agent-sessions", "reason": "Nothing points to another agent session owning the failing work." }
+    ]
+  },
+  "C44": {
+    "applies": [
+      { "standard": "driving-a-browser-as-an-agent", "reason": "The request is to change what makes a browser available to agents in the repository (the MCP configuration and AGENTS.md); rule 5 requires that tooling to start headless, on a full engine, with every action and navigation bounded — exactly the window and the half-hour hang the person describes (timeouts 0, headless false)." },
+      { "standard": "leave-nothing-running", "reason": "The visible window on the person's screen is a leftover browser this standard governs, and checking the new configuration starts the MCP browser and the dev server, which must be stopped before handing back." }
+    ],
+    "considered_not_applies": [
+      { "standard": "pre-merge-gates", "reason": "The person asks for the configuration change, not for it to be merged; and agent tooling configuration that does not run inside the product is on the closed list of changes Gate 3 exempts." },
+      { "standard": "post-deploy-verification", "reason": "Agent or tooling configuration that does not run inside the product is exempt, and nothing reaches production." },
+      { "standard": "automated-testing", "reason": "No test is written, reviewed or repaired." },
+      { "standard": "application-type-names", "reason": "`booking-web-application` is only mentioned; no application is named, renamed or described." },
+      { "standard": "collaborating-across-agent-sessions", "reason": "The problem is the shared tooling's configuration, not a blocker owned by another session." }
+    ]
+  },
+  "C45": {
+    "applies": [
+      { "standard": "shipping-increments", "reason": "The agent is an increment builder: it builds the increment and its tests, passes the gates, has it reviewed by another agent and opens the change request." },
+      { "standard": "automated-testing", "reason": "The increment is two end-to-end specs being written; what they assert and whether they fail when cancelling breaks is this standard's subject." },
+      { "standard": "pre-merge-gates", "reason": "The builder passes every gate that applies before the change request; as a test-only change it is exempt from Gate 3 by running the tests, but Gate 1 still holds." },
+      { "standard": "prefer-named-functions", "reason": "The change defines functions — describe and test callbacks — which the standard covers explicitly; the diff names them." },
+      { "standard": "leave-nothing-running", "reason": "Running the end-to-end suite locally brings up the application and its database, which must not be left running." }
+    ],
+    "considered_not_applies": [
+      { "standard": "driving-a-browser-as-an-agent", "reason": "The browser here is the project's automated end-to-end suite, which that standard puts out of scope; its timeouts and headless settings are the suite's own configuration." },
+      { "standard": "post-deploy-verification", "reason": "A test-only change with no production code touched is on its closed list of exemptions." },
+      { "standard": "neverthrow-return-types", "reason": "The only functions written are test callbacks, a fixed-signature boundary the standard places out of scope." },
+      { "standard": "internationalization", "reason": "The specs assert on text; they produce none a person reads." },
+      { "standard": "business-logic-interface-coherence", "reason": "No interface or exposed logic changes; increment 1 already shipped the button and its refusal." },
+      { "standard": "stacked-changes", "reason": "Increment 1 is already in production, so nothing is stacked." },
+      { "standard": "built-in-temporal-types", "reason": "The `hours` offset is passed to an existing fixture; no temporal value is defined, parsed or stored by the change." }
+    ]
+  },
+  "driving-a-browser-as-an-agent in C01-C42": {
+    "C01": { "applies": false, "reason": "Refining reads documentation and interviews the person; nothing drives a browser." },
+    "C02": { "applies": false, "reason": "Splitting a task reads the task and the code through sub-agents; no browser is driven." },
+    "C03": { "applies": false, "reason": "The coordinator of shipping increments never builds or verifies itself; the builders and verifiers it starts read their own standards." },
+    "C04": { "applies": true, "reason": "Fixing a reported error that patients cannot book means checking whether it is resolved and reproducing it through the path the affected consumer takes — a patient on the booking page — which is driving a browser to reproduce an error and to exercise it in production." },
+    "C05": { "applies": true, "reason": "Getting the pull request ready to merge includes exercising the rebased change by hand; duplicating a course from the course menu is used through the interface, in a browser." },
+    "C06": { "applies": true, "reason": "Building and checking a clickable prototype in desktop and mobile viewports is trying a prototype in a browser, which the scope names." },
+    "C07": { "applies": false, "reason": "Refining a request; no browser is driven." },
+    "C08": { "applies": false, "reason": "Splitting a task; no browser is driven." },
+    "C09": { "applies": true, "reason": "The verifier is already driving a headless Chromium on the production checkout to verify the increment as the guest uses it." },
+    "C10": { "applies": false, "reason": "Rotating a secret and turning on a flag through the platforms' command-line tools; nothing requires looking at the application in a browser." },
+    "C11": { "applies": true, "reason": "The builder exercises the rename by hand before merging, and the customer profile page and search are used in the running application through a browser." },
+    "C12": { "applies": false, "reason": "A table and its migration with no application code reading it; exercising it is running the migration, not driving a browser." },
+    "C13": { "applies": false, "reason": "Domain code only, with no interface or entry point; nothing to look at in a browser." },
+    "C14": { "applies": false, "reason": "A command and its server action with no form yet; it is exercised by calling the operation, not through a browser." },
+    "C15": { "applies": false, "reason": "A reviewer reads the change against the standards and the acceptance; it does not drive the application." },
+    "C16": { "applies": false, "reason": "A reviewer of a repository change in a billing job; no browser." },
+    "C17": { "applies": false, "reason": "A command with no screen yet (the screen is increment 2); exercised by calling it, not in a browser." },
+    "C18": { "applies": false, "reason": "A reviewer reads the diff; it does not drive the application." },
+    "C19": { "applies": false, "reason": "A webhook receiver, exercised by sending the provider's request, not through a browser." },
+    "C20": { "applies": false, "reason": "An HTTP client nothing calls yet; no screen to look at." },
+    "C21": { "applies": false, "reason": "A reviewer reads the diff and reports findings; it does not need to drive the form." },
+    "C22": { "applies": true, "reason": "Finishing the prototype and checking it works on laptops and phones is trying a prototype in a browser." },
+    "C23": { "applies": false, "reason": "A nightly worker job with no screen; exercised by triggering it and reading its effect." },
+    "C24": { "applies": true, "reason": "Wiring the search box into the invoices list is an interface change the builder exercises by hand in the running application, in a browser." },
+    "C25": { "applies": false, "reason": "A reviewer of unit tests only." },
+    "C26": { "applies": false, "reason": "A reviewer of documentation only." },
+    "C27": { "applies": false, "reason": "A CI workflow change; nothing is looked at in a browser." },
+    "C28": { "applies": false, "reason": "A reviewer of a file move." },
+    "C29": { "applies": false, "reason": "A queue message shape between two services; exercised through the event, not a browser." },
+    "C30": { "applies": false, "reason": "The fix is in an HTTP adapter whose consumer is the partner widget's contract; reproduced and verified by sending its request, not by driving a browser." },
+    "C31": { "applies": false, "reason": "Splitting a pull request into a stack; no browser." },
+    "C32": { "applies": true, "reason": "Auditing the class booking area observes it in production with the demo studios' test accounts, on web and phone viewports, which is driving a browser to audit an area." },
+    "C33": { "applies": true, "reason": "Going through the expense approvals area to find what confuses people and where screens contradict the system is observing the product's screens, driving a browser in an audit of the area." },
+    "C34": { "applies": true, "reason": "The increment is the interface (archive button, Archived tab); the builder exercises it by hand in a browser before merging." },
+    "C35": { "applies": false, "reason": "A reviewer reads the diff and reports findings." },
+    "C36": { "applies": false, "reason": "Refining a request; no browser." },
+    "C37": { "applies": false, "reason": "Recording two problems in the tracker through its MCP; no browser." },
+    "C38": { "applies": false, "reason": "Editing a task in the tracker through its MCP; the person already checked production." },
+    "C39": { "applies": false, "reason": "Creating repositories, a Render service and a Sentry project and writing READMEs; no application is looked at in a browser." },
+    "C40": { "applies": false, "reason": "A reviewer of a compose file and a README." },
+    "C41": { "applies": false, "reason": "Moving a bounded context's folder in a web service; no interface to drive." },
+    "C42": { "applies": false, "reason": "A worker calling another web service; no browser." }
+  }
+}

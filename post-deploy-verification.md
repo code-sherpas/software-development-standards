@@ -42,16 +42,6 @@ Identify every consumer of the change, then use **their** path, not a shortcut t
 
 **None of these is a substitute:** a staging environment, a local stack, CI being green, the pre-merge plan having passed, the deploy log saying "live", a health check answering 200, logs showing the code path ran. A read of the production database or of observability can *complement* the verification — confirming a row was written, an error did not appear — but it does not replace using the change.
 
-### Driving a browser as an agent
-
-When the consumer is a person, an agent verifies through a browser it drives. How it drives it decides whether the verification finishes at all. The same applies wherever an agent drives a browser to check a change — a pre-merge plan, a reproduction, an audit.
-
-- **Every step has a time limit.** Every action and every navigation fails after a bounded wait, saying what it was waiting for, instead of waiting forever. A tool with no limit turns one element that exists but cannot be used — hidden, covered, disabled — into an agent that stops answering. Measured in this organization: an interactive browser tool configured without an action limit hung on 35 calls in two months, in a fifth of the runs that used it, each until the agent runtime aborted it after 30 minutes; the same click with a limit failed in 5 seconds.
-- **To verify, and to run a plan, script the path.** Write the steps as a script with the browser automation library the project already uses: headless, a capture or the page's text at each step that matters, and an exit when it is done. It fails fast, leaves no window open, plays two people as two separate browser contexts, and leaves the script and its captures for whoever repeats the verification. Measured in this organization: of the verifier agents that scripted their path, none hung (0 of 50); of those that drove an interactive tool, 23 of 78 did.
-- **To explore, an interactive tool.** Driving the browser one step at a time and reading the page after each is the faster way to learn a screen the agent has not seen, and the way to let a person watch. It carries the same time limits.
-- **A full browser engine, headless unless a person is watching.** A real browser is the engine people use — the full Chromium, Firefox or WebKit — also when it runs headless. A reduced headless build, such as Chromium's headless shell, renders differently: measured in this organization, it paints error pages blank. A window opens only when a person asked to watch, and is closed when they are done — see [Leave Nothing Running](leave-nothing-running.md).
-- **Look at what was captured.** A capture nobody looked at verifies nothing — [Pre-Merge Gates](pre-merge-gates.md), Gate 2. Read each one, or the text the script extracted, before claiming the step.
-
 ### What to observe
 
 - **The claim.** Whatever the change says it does, seen doing it.
@@ -111,7 +101,6 @@ A change that passed every gate and was never used in production has been verifi
 - Is the deploy carrying this change live, and how do you know — the running version, not the branch?
 - Who are this change's consumers, and which path does each of them take?
 - Was each path used in production the way that consumer uses it, or through a shortcut to the same code?
-- In a browser: did every step have a time limit, did a full engine run it, and was every capture looked at?
 - What adjacent flow could this have broken, and was it used too?
 - Were the accounts and data dedicated to testing, marked as internal, and cleaned up?
 - Did any credential pass through a conversation or a repository?

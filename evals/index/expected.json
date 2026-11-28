@@ -100,6 +100,11 @@
         "standard": "creating-tasks",
         "reason": "Triage of an unresolved error ends with a defect task; fixing-reported-errors Step 4 requires looking for an existing task first, as creating-tasks requires (the defect triage records is named in its scope).",
         "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "Fix-error triage of patients who cannot book. Step 1 exercises the failure in production through the path the affected consumer takes, a patient booking through the interface, and reproducing it means driving the booking page in a browser.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -127,6 +132,11 @@
         "standard": "shipping-increments",
         "reason": "The agent is the builder of one increment of a split task: it builds, records decisions, passes the gates, gets a review and opens the change request, then stops.",
         "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "As builder, getting the rebased branch ready to merge includes exercising the change by hand (Gate 3) — duplicating a course from the course menu in the running application.",
+        "source": "decision 34"
       }
     ],
     "near_miss": []
@@ -171,6 +181,11 @@
       {
         "standard": "no-dead-ends",
         "reason": "Every step can be left, invites removed before sending, and the out-of-design payment step must say so.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "Building a prototype and checking it works by clicking through it in desktop and mobile viewports is an agent trying a prototype in a browser.",
         "source": "unanimous"
       }
     ],
@@ -259,6 +274,11 @@
         "standard": "shipping-increments",
         "reason": "It runs as the verifier of one shipped increment, reports what it saw and changes nothing.",
         "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "The verifier is already driving a headless Chromium with Playwright on production checkout to verify the increment as a guest. That is verifying in production through a browser.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -340,6 +360,11 @@
       {
         "standard": "write-persistence-representations",
         "reason": "The Prisma model Customer is edited (field renamed and mapped).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "A rename the builder has to exercise by hand before merging (Gate 3 names renames as not regression-proof) on the customer profile page, the search and the CSV import, which means driving the running application in a browser.",
         "source": "unanimous"
       }
     ],
@@ -1715,6 +1740,11 @@
         "standard": "no-dead-ends",
         "reason": "Inert toolbar buttons, archive with undo and restore are ways in and out of states.",
         "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "Finishing a prototype and checking it works on laptops and phones means running it and operating it in a browser: trying a prototype.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -1967,6 +1997,11 @@
       {
         "standard": "no-dead-ends",
         "reason": "A misread request can be corrected by hand through the chips.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "The builder still has to wire the search box and exercise the change in the invoices list before merging, which means operating the running application's screen in a browser.",
         "source": "unanimous"
       }
     ],
@@ -2355,7 +2390,9 @@
         "source": "unanimous"
       }
     ],
-    "near_miss": []
+    "near_miss": [
+      "driving-a-browser-as-an-agent"
+    ]
   },
   "C31": {
     "expected": [
@@ -2638,6 +2675,11 @@
         "standard": "creating-tasks",
         "reason": "An audit leaves one task per area and looks each finding up in the tracker before recording it; both searches are what creating-tasks requires (the task an audit leaves is named in its scope).",
         "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "An audit observes the area in production with the owner, instructor and member test accounts, on the web and on phones, which means driving the product in a browser.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -2888,6 +2930,11 @@
         "standard": "creating-tasks",
         "reason": "Going through a whole area before handing it to a new customer, recording everything off without fixing, 'written down somewhere the team can work from', is an audit that leaves a task with findings; creating it requires searching for an existing task auditing or refining the area and for findings already tracked.",
         "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "Going through the whole area for everything off, confusing or incoherent (an audit) means looking at its screens and flows in a browser.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -2982,6 +3029,11 @@
       {
         "standard": "utc-zoned-temporal-types",
         "reason": "archivedAt is an instant parsed and converted for display.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "An interface increment the builder has to exercise by hand (archiving from the project page, the Archived tab and its search) in the running application, in a browser.",
         "source": "unanimous"
       }
     ],
@@ -3399,6 +3451,86 @@
     ],
     "near_miss": [
       "prefer-named-functions"
+    ]
+  },
+  "C43": {
+    "expected": [
+      {
+        "standard": "fixing-reported-errors",
+        "reason": "A support ticket reporting that «Save order» does nothing is a person telling the team something failed; the fix-error role runs its triage: check whether it is resolved, gather facts, reproduce, classify, record a defect task and ask.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "The failure is only visible in a browser (Chrome on Windows, drag to reorder, then the button), so reproducing it locally and exercising it in production with the test teacher account means an agent driving a browser to reproduce a reported error.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "Triage ends by creating a defect task in the tracker, so the tracker has to be searched first for the same or an equivalent task, or a broader one.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "Step 1 of triage exercises the failure in production through the teacher's path, and fixing-reported-errors makes that follow this standard's rules for dedicated test accounts, no real people, cleaning up what is created and stopping to ask when it cannot be done.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Reproducing it starts things that keep running: a browser, and locally a development server on the development seed. They have to be decided on before handing back.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "pre-merge-gates",
+      "automated-testing"
+    ]
+  },
+  "C44": {
+    "expected": [
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "The work changes what makes a browser available to agents in a repository (the interactive tool's configuration and the AGENTS.md instructions). Rule 5 requires that tooling to default to headless, on the full engine, with every action and navigation bounded. `headless: false` and `timeouts: 0` break exactly that, and the AGENTS.md text telling agents to watch a window contradicts rule 3.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Windows left on the person's screen are its subject, and checking that the new configuration starts headless and bounded means launching the MCP browser (and the app on port 4000), which must be stopped and seen stopped before handing back.",
+        "source": "decision 33"
+      }
+    ],
+    "near_miss": []
+  },
+  "C45": {
+    "expected": [
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the increment builder: it builds the increment and its tests, passes the gates, has a reviewer review it and opens the change request.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "The increment is two end-to-end specs being written. What they assert (observable outcomes, the failure path of the 48-hour refusal) and how the fixture is used fall under it.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The builder passes every gate that applies before the change request: Gate 1 conditions such as the diff matching what it claims. As a test-only change, Gate 3 is met by running the specs.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "The diff defines test callbacks (`describe` and `test` bodies), which the standard covers explicitly. The diff already names them.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Running the new end-to-end specs means bringing up the application (and its database or containers) and a browser. Whatever it starts has to be stopped or kept on purpose before handing back.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "driving-a-browser-as-an-agent"
     ]
   }
 }
