@@ -155,6 +155,7 @@ class Entity {
 
 - **Apply the proposed actions at the layer the task names.**
 - **Put the regression test at that same layer**, asserting the rule that layer is responsible for. The reproduction from Step 3 is usually its starting point. Optionally keep a test at the point that reported the error, proving the original failure no longer occurs.
+- **When the cause is a state or outcome the logic did not handle**, it is a missing cell: the fix adds that cell, its handling and its test, and checks the neighbouring cells, as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires.
 - **For a user error**, the tests assert that the situation still fails without being reported, and that other failures of the same class still are.
 - **If the work contradicts the task** — the reproduction no longer holds, the root cause turns out to be another, or the fix belongs somewhere else than the task says — stop, update the task with what you found, and ask again. The go-ahead was given for what the task said.
 - **When the owning layer is outside what you are authorized to change**, propose the fix there explicitly rather than patching a lower layer.

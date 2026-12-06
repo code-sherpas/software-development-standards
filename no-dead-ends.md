@@ -24,7 +24,7 @@ For each kind of person the area serves, list what they come to do, from start t
 ### 2. Every state can be left
 
 - Every screen, dialog and flow can be cancelled, closed or left the way the person expects, without losing what they did unless they chose to.
-- **Every state of an item has a way out**, including the terminal-looking ones — failed, incomplete, expired, rejected: retry, reopen, extend, duplicate, or delete. When a state really is final, the product says so, and why.
+- **Every state of an item has a way out**, including the terminal-looking ones — failed, incomplete, expired, rejected: retry, reopen, extend, duplicate, or delete. When a state really is final, the product says so, and why. The way out of each state is a row of its transition table, as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires.
 
 ### 3. A refusal says what it can
 

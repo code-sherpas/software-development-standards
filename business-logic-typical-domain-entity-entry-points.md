@@ -124,7 +124,7 @@ Examples:
 - `markCourseAsCancelled`
 - `markUserAsDisabled`
 
-Use this pattern when the change is really a business state transition, not just a free-form field edit.
+Use this pattern when the change is really a business state transition, not just a free-form field edit. Each `mark as …` entry point is a row of the entity's transition table, and the states it refuses are named, as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires.
 
 ## Relationship Changes Need Explicit Assign or Add Entry Points
 

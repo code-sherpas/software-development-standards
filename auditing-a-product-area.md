@@ -36,7 +36,7 @@ Read the standards index, then every standard that applies to anything in the ar
 
 The inventory is what makes the audit exhaustive: every finding is about one of its items, and every item is checked against every standard that applies to it. Build it from the documentation, checked against the code — through sub-agents that return facts with their source, never the files:
 
-- **entities** and their lifecycles;
+- **entities** and their lifecycles, each as a transition table, as [Exhaustive State Coverage](exhaustive-state-coverage.md) models it;
 - **entry points** — operations, queries, endpoints, jobs — each with the rules that decide it and every outcome it can return;
 - **screens and paths**, including how each is reached from the navigation;
 - **roles, permissions and the switches** that open or close parts of the area per customer or per plan;

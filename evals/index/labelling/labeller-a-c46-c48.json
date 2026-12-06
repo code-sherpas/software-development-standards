@@ -1,0 +1,570 @@
+{
+  "C46": {
+    "applies": [
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "Adds the CANCELLED state and a transition: the `when` with `else` silently lets DELIVERED (and CANCELLED, i.e. repetition) be cancelled, `cancelledAt` can be set in any state, the refusal is an untyped exception, absence returns null, and the only test is the success path; every consumer of the new state must decide."
+      },
+      {
+        "standard": "business-logic",
+        "reason": "The cancellation rule (who may cancel, in which states) is a business rule and lifecycle transition."
+      },
+      {
+        "standard": "domain-entity",
+        "reason": "Changes the Order entity: its states, a lifecycle method `cancel` and its invariants."
+      },
+      {
+        "standard": "immutable-domain-entities",
+        "reason": "Writes a state-changing operation and a new field on Order; must keep it immutable (copy returns a new instance)."
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "A new finite-state change on Order: a `mark as cancelled` entry point, a row of the transition table with its refusals named."
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "Writes a new business-logic entry point, which must be its own module."
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Defines a new entry point and chooses its shape (a top-level Kotlin function)."
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "The cancel command returns the cancelled Order; a non-create command must return nothing."
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "The handler is named `markOrderAsCancelled` and takes several raw parameters instead of one `command` of a `...Command` type, returning data."
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "The entry point needs its own command type (and error type), which Kotlin allows to live in the same file."
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "Defining the command type: its fields must be primitives (the order id as a String)."
+      },
+      {
+        "standard": "business-logic-ensure-business-constraints",
+        "reason": "«Ensure the order is cancellable» (not shipped/delivered, not already cancelled) is a business constraint, here an IllegalStateException inside `cancel`."
+      },
+      {
+        "standard": "business-logic-ensure-authenticated-requester",
+        "reason": "The entry point requires authentication and calls `ensureRequesterIsAuthenticated` first."
+      },
+      {
+        "standard": "business-logic-ensure-authorized-requester",
+        "reason": "Only the customer who placed the order may cancel it; the authorization constraint must be module-private, generic-named and placed after authentication before any operation."
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "The entry point receives `context` as an explicit parameter instead of setting up the execution context itself."
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "The entry point reads and writes the database and wraps its flow in `context.transaction`."
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "A command handler in a transaction must use REPEATABLE READ; none is set."
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "The entry point loads and persists Order through OrderRepository."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "The entry point takes a repository dependency, which must be the interface."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "The entry point exchanges Order and OrderId with the repository."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-operations",
+        "reason": "Uses `orders.save`, which is forbidden; it must be `update`."
+      },
+      {
+        "standard": "repository-no-business-logic",
+        "reason": "Replacing `save` with `update` means implementing a repository method, which must only persist."
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "The clock is injected as a dependency of the business logic; entry point and adapters must keep the direction."
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "Adds files to a web service holding business logic, inside `orders/domain` and `orders/application`."
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Every new function (cancel, the entry point) must return the stack's typed result (e.g. Arrow Either) instead of throwing or returning null."
+      },
+      {
+        "standard": "neverthrow-wrap-exceptions",
+        "reason": "`OrderId.parse` of the raw string can throw on malformed input; it must be captured into the typed result at its source."
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "The entry point parses an Order id from text (`OrderId.parse`), which must enforce UUIDv4."
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "Adds the temporal field `cancelledAt` and reads the time from a clock."
+      },
+      {
+        "standard": "utc-zoned-temporal-types",
+        "reason": "`cancelledAt` is an instant, defined, stored and later serialized; it must stay UTC."
+      },
+      {
+        "standard": "iso8601-millisecond-precision",
+        "reason": "«My orders» shows the cancellation date, so `cancelledAt` crosses the web service's API as text."
+      },
+      {
+        "standard": "serialization-boundaries",
+        "reason": "The new state and `cancelledAt` cross the web service's response to the web application that renders «My orders»."
+      },
+      {
+        "standard": "write-persistence-representations",
+        "reason": "Persisting `cancelledAt` and the new status needs the persistence representation updated, without defaults."
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "A new stored column and a new stored enum value: the change must be classified (additive) and reported, and readers of the status prepared."
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "Repository mapping, schema and migration for the new column and status are integration logic with the database."
+      },
+      {
+        "standard": "business-logic-interface-coherence",
+        "reason": "Changes a state machine and a refusal that «My orders» exposes: offer cancel only in PLACED/PACKING, show the refusal and the new state in domain language."
+      },
+      {
+        "standard": "unambiguous-states",
+        "reason": "Changes a lifecycle a person sees: the cancelled state and its date in «My orders»."
+      },
+      {
+        "standard": "no-dead-ends",
+        "reason": "Changes what a customer can do next (a precondition on cancelling); the refusal for a shipped order must say why."
+      },
+      {
+        "standard": "internationalization",
+        "reason": "Acceptance requires the cancellation date (a date derived from data) and the new status to be shown to the customer in «My orders»."
+      },
+      {
+        "standard": "accessibility",
+        "reason": "Acceptance requires showing the cancelled state and date in «My orders», an interface a person perceives."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "Writes tests; they must cover the refusals, absence, repetition and not only the success path."
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The builder passes the gates; the change adds an entry point, so Gate 6 (called as another customer) applies, and it changes stored data."
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change reaches production; the builder writes the post-deploy plan."
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the builder of an increment of a split task."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Exercising the change and running database tests starts the application or containers that must be stopped or declared."
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "Exercising the change by hand (Gate 3) means cancelling from «My orders» in a browser."
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "The change defines functions, including the trailing lambda passed to `context.transaction`, to be judged against the allowed idioms."
+      }
+    ],
+    "considered_not_applies": [
+      {
+        "standard": "business-logic-entry-point-domain-entity-payload-types",
+        "reason": "The entry point returns an Order, but as a non-create command it must return nothing, so the payload rule does not govern it."
+      },
+      {
+        "standard": "domain-entity-typed-ids",
+        "reason": "OrderId and CustomerId already exist; no identifier type is defined or changed."
+      },
+      {
+        "standard": "domain-entity-reference-optionality",
+        "reason": "`cancelledAt` is not a reference to another entity; no reference changes."
+      },
+      {
+        "standard": "domain-entity-reference-direction",
+        "reason": "No new relationship between entities."
+      },
+      {
+        "standard": "aggregate-boundaries",
+        "reason": "No new relationship between entities."
+      },
+      {
+        "standard": "domain-service",
+        "reason": "The cancellation rule belongs to the single Order aggregate."
+      },
+      {
+        "standard": "failure-reporting",
+        "reason": "Nothing decides whether to emit to error tracking."
+      },
+      {
+        "standard": "design-system-adoption",
+        "reason": "No design system is named for this product in the case."
+      },
+      {
+        "standard": "application-type-names",
+        "reason": "`shop-web-service` is only mentioned, not named or renamed."
+      },
+      {
+        "standard": "refining-work",
+        "reason": "The task is already refined and split."
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "No task is created."
+      },
+      {
+        "standard": "stacked-changes",
+        "reason": "No stacking involved."
+      }
+    ]
+  },
+  "C47": {
+    "applies": [
+      {
+        "standard": "refining-work",
+        "reason": "A request whose outcome, limits and behaviour are not settled, under the refine skill."
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "Refining searches the tracker for an existing or broader task before creating the pause task."
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "Refining settles a new lifecycle (active, paused, resumed), time-driven changes (automatic resume at the end of the pause, twice-a-year limit), staff and member commands, and dependency failures (card fails on resume, booked classes) into a transition table with no empty cell."
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Pausing, limits, billing suspension and booking prohibition are business rules and workflows being settled."
+      },
+      {
+        "standard": "business-logic-interface-coherence",
+        "reason": "Settling while refining what the app and back office will offer in each membership state and how each outcome reaches the person."
+      },
+      {
+        "standard": "unambiguous-states",
+        "reason": "Settling a lifecycle and time rule a member and staff will see (paused until when, resumed, payment failed)."
+      },
+      {
+        "standard": "no-dead-ends",
+        "reason": "Settling a lifecycle, preconditions and limits a person meets (pause limits, early return, failed card on resume) while refining."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Refining ends by offering to start the next phase's session, which must be detached so it is not ended with this one."
+      }
+    ],
+    "considered_not_applies": [
+      {
+        "standard": "splitting-work-into-increments",
+        "reason": "The request is not refined yet; splitting is the next phase."
+      },
+      {
+        "standard": "auditing-a-product-area",
+        "reason": "Not an audit of an existing area."
+      },
+      {
+        "standard": "state-coherent-prototypes",
+        "reason": "Refining only decides whether a prototype is needed; it does not build one."
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "Choosing entry points is building work, not what refining records."
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "Code-level rule; refining records the decision about pause dates but writes no temporal code."
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "Charging the card at the payment provider is settled as an outcome, but no integration code is written while refining."
+      },
+      {
+        "standard": "business-logic-ensure-authorized-requester",
+        "reason": "Access control is recorded in the task, but the code-level constraint belongs to building."
+      },
+      {
+        "standard": "design-system-adoption",
+        "reason": "Settling while refining is not in its scope; no interface is changed."
+      },
+      {
+        "standard": "fixing-reported-errors",
+        "reason": "Not a reported error."
+      }
+    ]
+  },
+  "C48": {
+    "applies": [
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the reviewer of an increment of a split task."
+      },
+      {
+        "standard": "business-logic-interface-coherence",
+        "reason": "Changes how order states are shown: states must map one to one and use the same words in every screen."
+      },
+      {
+        "standard": "unambiguous-states",
+        "reason": "Changes what the interface shows in each order state; different states must look different (PLACED and PACKING share a tone) and words keep one meaning."
+      },
+      {
+        "standard": "no-dead-ends",
+        "reason": "Applies to any change to an interface a person operates, together with the other two interface standards."
+      },
+      {
+        "standard": "internationalization",
+        "reason": "Produces status labels a person reads; `t(status)` builds the key from a runtime value instead of an explicit exhaustive mapping of typed keys."
+      },
+      {
+        "standard": "accessibility",
+        "reason": "Changes a badge a person perceives; colour must not be the only channel and contrast must hold."
+      },
+      {
+        "standard": "design-system-adoption",
+        "reason": "The product uses a design system (`@pharos/react` Badge); tones must come from it, chosen by role."
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "The change defines functions (toneOf, OrderStatusBadge)."
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Applies to every function a change writes; the component is an incompatible boundary and `toneOf` is judged against it."
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change reaches production; the reviewer reviews its post-deploy plan."
+      }
+    ],
+    "considered_not_applies": [
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "The `switch` with `never` is presentation of states in interface code, a pure mapping with no business logic and no outcome of its own; how an interface shows each state is Unambiguous States."
+      },
+      {
+        "standard": "business-logic",
+        "reason": "No business rule is written or changed; the statuses and their transitions are untouched."
+      },
+      {
+        "standard": "serialization-boundaries",
+        "reason": "No value newly crosses a boundary; OrderSummary is unchanged."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "No test is written or reviewed in the diff."
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The reviewer checks gates 4 to 6 only for migrations, leftover data or entry points, none here, and does not integrate."
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "The reviewer reads the diff; nothing requires driving a browser."
+      },
+      {
+        "standard": "state-coherent-prototypes",
+        "reason": "Not a prototype."
+      }
+    ]
+  },
+  "exhaustive-state-coverage in C01-C45": {
+    "C01": {
+      "applies": true,
+      "reason": "Refining a reschedule capability with a 24/48-hour cutoff, notifications and time-zone rules: settling logic with several outcomes and a time-driven rule."
+    },
+    "C02": {
+      "applies": true,
+      "reason": "Splitting a task whose export has a role restriction and a 10,000-invoice limit (refusals); splitting assigns every outcome to an increment."
+    },
+    "C03": {
+      "applies": true,
+      "reason": "The increments being shipped write payment through a provider, receipts and refunds with a 48-hour rule: business logic with dependency failures and multiple outcomes."
+    },
+    "C04": {
+      "applies": true,
+      "reason": "Fixing an error that most likely comes from an absence nobody handled (a slot or clinic without a zone from the calendar), a missing cell."
+    },
+    "C05": {
+      "applies": false,
+      "reason": "The increment's code is done and reviewed; the work is unblocking a red main owned by another session, not writing or reviewing business logic."
+    },
+    "C06": {
+      "applies": false,
+      "reason": "A prototype: how an interface shows states, not business logic."
+    },
+    "C07": {
+      "applies": true,
+      "reason": "Refining natural-language calendar commands that move, push or cancel events: logic with many outcomes (ambiguous, impossible, partial)."
+    },
+    "C08": {
+      "applies": true,
+      "reason": "Splitting a feature whose call to the LLM provider can fail or time out (20 s) and changes what is shown next; outcomes assigned to increments."
+    },
+    "C09": {
+      "applies": false,
+      "reason": "Verifying in production; the verifier changes and reviews no business logic."
+    },
+    "C10": {
+      "applies": false,
+      "reason": "Rotating a secret and turning on a flag; no business logic."
+    },
+    "C11": {
+      "applies": false,
+      "reason": "Renaming a field and a column; no state, outcome or lifecycle changes."
+    },
+    "C12": {
+      "applies": true,
+      "reason": "Introduces a lifecycle's status values (pending, sent, cancelled) and `sent_at` that can be set in any state: adding states that business logic will use."
+    },
+    "C13": {
+      "applies": true,
+      "reason": "The invoice domain with a draft/issued/paid lifecycle and transitions; `issueInvoice` has no refusals and `paidOn` exists in every state."
+    },
+    "C14": {
+      "applies": true,
+      "reason": "A create command with business constraints (permission, working hours, overlap) and a concurrency outcome."
+    },
+    "C15": {
+      "applies": true,
+      "reason": "Reviewing create/edit/cancel with an open/cancelled/shipped lifecycle and refusals."
+    },
+    "C16": {
+      "applies": true,
+      "reason": "Reviewing a billing job's time-driven rule (trial ended) and an upsert, business logic with more than one outcome (misplaced in the repository)."
+    },
+    "C17": {
+      "applies": true,
+      "reason": "A transfer command with several business constraints, absence and authorization outcomes."
+    },
+    "C18": {
+      "applies": true,
+      "reason": "Reviewing a query with an authorization refusal and a time-driven voidability check (issued, unpaid, under 30 days)."
+    },
+    "C19": {
+      "applies": true,
+      "reason": "A reaction to a provider event with repetition (retries for three days), already-paid, invalid signature and missing invoice outcomes."
+    },
+    "C20": {
+      "applies": true,
+      "reason": "Defines the outcomes of a call to another application (unknown SKU, unavailable, timeout) that quote logic will branch on; `getPrices` silently drops failures."
+    },
+    "C21": {
+      "applies": true,
+      "reason": "A server action that books an appointment with constraints (date required, valid zone, local time that may not exist) whose failure outcomes are not modelled; the form assumes success."
+    },
+    "C22": {
+      "applies": false,
+      "reason": "A prototype: interface states, not business logic."
+    },
+    "C23": {
+      "applies": true,
+      "reason": "A scheduled job with a time-driven rule (7-day grace) and a cross-application dependency (S3) that can fail halfway."
+    },
+    "C24": {
+      "applies": true,
+      "reason": "Interpreting a request through a call to the LLM provider with several outcomes (not understood, provider failed, partial), deriving a business filter."
+    },
+    "C25": {
+      "applies": false,
+      "reason": "Tests for a deterministic fixed-grammar parser, a pure mapping; no business logic changes."
+    },
+    "C26": {
+      "applies": false,
+      "reason": "Documentation only."
+    },
+    "C27": {
+      "applies": false,
+      "reason": "CI workflow and stacking; no business logic."
+    },
+    "C28": {
+      "applies": true,
+      "reason": "Reviewing moved business-logic entry points (issue, void invoice) with multiple outcomes, and a new branch on invoice status (`isInvoiceSettled`)."
+    },
+    "C29": {
+      "applies": true,
+      "reason": "A consumer reacting to an event: malformed payloads, redelivery (repetition creates a new reminder) and retries."
+    },
+    "C30": {
+      "applies": true,
+      "reason": "Fixing an error whose cause is an unhandled state (location null for single-site clinics): a missing cell."
+    },
+    "C31": {
+      "applies": false,
+      "reason": "Splitting a pull request into stacked changes; no business logic written or reviewed."
+    },
+    "C32": {
+      "applies": true,
+      "reason": "Auditing an area with lifecycles (booking, waitlist, cancellation window): the inventory includes each transition table."
+    },
+    "C33": {
+      "applies": true,
+      "reason": "Judging an existing area with an approval chain lifecycle, rejections and resubmissions, as an audit does."
+    },
+    "C34": {
+      "applies": false,
+      "reason": "Interface only; the archive command and its outcomes are unchanged, and how the interface presents them is other standards."
+    },
+    "C35": {
+      "applies": false,
+      "reason": "Interface showing an unchanged job's states; presentation is Unambiguous States, out of scope here."
+    },
+    "C36": {
+      "applies": true,
+      "reason": "Refining a price audit with three sources, access refusals and a five-year retention period, a time-driven change."
+    },
+    "C37": {
+      "applies": false,
+      "reason": "Recording two tasks in the tracker; no logic settled."
+    },
+    "C38": {
+      "applies": false,
+      "reason": "Editing an existing task."
+    },
+    "C39": {
+      "applies": false,
+      "reason": "Creating and naming repositories and services."
+    },
+    "C40": {
+      "applies": false,
+      "reason": "Compose service and README naming."
+    },
+    "C41": {
+      "applies": false,
+      "reason": "Moving a folder without changing behaviour; no logic written, changed or reviewed."
+    },
+    "C42": {
+      "applies": true,
+      "reason": "A worker calling another application with outcomes (cancelled, not found, unreachable) and what each leaves behind."
+    },
+    "C43": {
+      "applies": true,
+      "reason": "A silent save failure: likely an outcome the logic or interface did not handle; fixing it means finding and adding the missing cell."
+    },
+    "C44": {
+      "applies": false,
+      "reason": "Browser tooling configuration."
+    },
+    "C45": {
+      "applies": false,
+      "reason": "Test-only end-to-end specs for cells the increment's acceptance names; no business logic written, changed or reviewed."
+    }
+  }
+}

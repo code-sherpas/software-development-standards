@@ -30,6 +30,8 @@ The states of an interface are the combinations that change what it should show:
 
 Every combination a person can reach is either designed, or deliberately shown the same as another one, with the reason. A combination nobody thought of is the most common ambiguous state.
 
+The lifecycle states come from the logic's own model: [Exhaustive State Coverage](exhaustive-state-coverage.md) decides what the logic does in each state, and this standard decides what the interface shows in each one.
+
 ### 2. Different states look different
 
 - Two situations that mean different things to the person never look the same. In particular: **nothing exists** versus **nothing matches**; **not started** versus **in progress** versus **failed** versus **finished**; **draft** versus **published**; **you may not do this** versus **this cannot be done now**.

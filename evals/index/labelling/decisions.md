@@ -63,3 +63,17 @@ Driving a Browser as an Agent was added, with cases C43 to C45. It was first wri
 33. C44: leave-nothing-running applies (2 of 3), by decision 2: checking the new configuration means starting the browser tool and its browser.
 34. C05: driving-a-browser-as-an-agent applies (2 of 3). After the rebase the builder exercises the change by hand, duplicating a course from the course menu, and later verifies it in production as the teacher: both in a browser, as C05 already expects pre-merge-gates and post-deploy-verification.
 35. C30: driving-a-browser-as-an-agent does not apply (1 of 3). The consumer is the partner widget through the API's contract, so the failure is reproduced and the fix verified by sending its request, not by driving a screen. It is a near miss.
+
+## Exhaustive State Coverage, and three new cases (David, 2026-12-06)
+
+Exhaustive State Coverage was added, with cases C46 to C48: the business-logic counterpart of Unambiguous States, so that every state the logic can reach and every outcome of each operation is modelled, decided and tested. Three new labellers that read the 64 standards in full labelled C46–C48 fully and, for C01–C45, only whether the new standard applies: `labeller-a-c46-c48.json`, `labeller-b-c46-c48.json`, `labeller-c-c46-c48.json`. On C01–C45 they agreed unanimously that it applies to C01, C02, C04, C07, C12, C13, C14, C15, C16, C17, C18, C19, C23, C29, C30, C32, C33, C36 and C42, and to none of the rest except the cases below. In C48 all three judged it a near miss: the exhaustive `switch` there only decides how a status looks, which its scope leaves to Unambiguous States.
+
+36. C03: exhaustive-state-coverage does not apply (2 of 3 voted it). The coordinator assigns increments and talks to the person; it writes, reviews and settles no logic itself, and C03 expects no code-level standard. The builders and reviewers it starts read it under their own roles.
+37. C08: does not apply (1 of 3). The summary is shown as text, stored nowhere and changes no state; its loading and failure are interface states.
+38. C20: does not apply (1 of 3). A client for another application that nothing calls yet is integration logic; the outcomes the business logic branches on are decided in the increment that calls it.
+39. C21: applies (2 of 3). The server action that creates the appointment is a business-logic entry point, and the case already expects the whole entry-point family; its failure outcomes are not handled and the form treats every result as success.
+40. C24: does not apply (1 of 3). Interpreting a search into a filter is governed by Model-Interpreted Features; the search returns what it finds, with no business state of its own.
+41. C28: does not apply (1 of 3). Reviewing code moved without changing what it does decides no state, transition or outcome. The standard's scope now says so explicitly, and its index entry too.
+42. C43: does not apply (2 of 3 voted it), as in decision 32: the triage ends at the task and a question, and nothing yet shows that the cause is a state or outcome the logic did not handle. It is a near miss.
+43. C46: business-logic-entry-point-domain-entity-payload-types does not apply (1 of 3). Under command-query separation the finished command returns nothing, so it carries no domain-entity payload. It is a near miss.
+44. C47: business-logic does not apply (1 of 3). Its scope is code that applies a rule, and refining writes none, as in C01 and C36; the rules settled reach the task through Refining Work and Exhaustive State Coverage. It is a near miss.
