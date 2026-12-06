@@ -54,6 +54,7 @@ It contains:
 - **Solution**: what will exist when it is done, in the product's own words.
 - **Terms**: each term this work introduces or changes, defined in one line.
 - **User stories**: a numbered list — "as \<who\>, I want \<what\>, so that \<why\>" — covering every kind of person or system it touches, including whoever must be refused. Later phases cite them by number, so the numbers never change; new ones are appended.
+- **States and outcomes**: when the work writes or changes business logic with more than one outcome, the transition table of each lifecycle it touches and every outcome of each operation, in domain language, as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires. An empty cell is an open question.
 - **Access control**: who may do each thing, and who may see each piece of data, including listings and searches.
 - **Decisions**: each with its reason and with who took it, the person or the agent. An agent's decision is marked for the person to review.
 - **Where it is verified**: the public boundaries — a page, an endpoint, a job — where its behaviour will be tested and checked.

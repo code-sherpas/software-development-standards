@@ -36,7 +36,7 @@ Each increment:
 
 **An enabling increment** — a refactor, a migration, a rename — with no use of its own is allowed only when no usable increment can be built without it, and it names the increment it unblocks.
 
-**Every user story of the task is delivered by some increment.** By default one story is one increment. A story too large to ship as the smallest usable step is split, simplest path first and its edge cases after; stories that are not usable apart are joined. Each increment cites the stories it covers, whole or in part — "4 (without external guests)" — so the coverage can be checked by adding them up.
+**Every user story of the task is delivered by some increment.** By default one story is one increment. A story too large to ship as the smallest usable step is split, simplest path first and its edge cases after; stories that are not usable apart are joined. Each increment cites the stories it covers, whole or in part — "4 (without external guests)" — so the coverage can be checked by adding them up. The same holds for the task's states and outcomes: every cell of its transition tables and every outcome is assigned to an increment, and each increment says what it refuses until a later one allows it, as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires.
 
 ### 3. The graph, the order and the flag
 

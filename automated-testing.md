@@ -26,7 +26,7 @@ Assert on **what the subject handed over** instead — that the collaborator was
 
 ## Cover the Failures, Not Only the Happy Path
 
-For anything with more than one outcome, the paths that are **not** the happy one are where the defects live: the rejected input, the missing record, the unauthorised requester, the collaborator that failed. A test suite that only proves the good case documents an intention, not a behaviour.
+For anything with more than one outcome, the paths that are **not** the happy one are where the defects live: the rejected input, the missing record, the unauthorised requester, the collaborator that failed. A test suite that only proves the good case documents an intention, not a behaviour. Which outcomes exist, and which tests they need, comes from the model [Exhaustive State Coverage](exhaustive-state-coverage.md) requires.
 
 **Coverage is a signal, not a goal.** A percentage says which lines ran, never whether anything was verified — and pursued as a target it produces exactly the tests this standard exists to prevent.
 
