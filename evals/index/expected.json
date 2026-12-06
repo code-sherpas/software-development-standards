@@ -3829,7 +3829,7 @@
       {
         "standard": "accessibility",
         "reason": "Acceptance requires showing the cancelled state and date in «My orders», an interface a person perceives.",
-        "source": "unanimous"
+        "source": "decision 46"
       },
       {
         "standard": "automated-testing",
@@ -3902,15 +3902,11 @@
         "standard": "no-dead-ends",
         "reason": "Settling a lifecycle, preconditions and limits a person meets (pause limits, early return, failed card on resume) while refining.",
         "source": "unanimous"
-      },
-      {
-        "standard": "leave-nothing-running",
-        "reason": "Refining ends by offering to start the next phase's session, which must be detached so it is not ended with this one.",
-        "source": "unanimous"
       }
     ],
     "near_miss": [
-      "business-logic"
+      "business-logic",
+      "leave-nothing-running"
     ]
   },
   "C48": {
