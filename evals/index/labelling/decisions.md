@@ -79,3 +79,14 @@ Exhaustive State Coverage was added, with cases C46 to C48: the business-logic c
 44. C47: business-logic does not apply (1 of 3). Its scope is code that applies a rule, and refining writes none, as in C01 and C36; the rules settled reach the task through Refining Work and Exhaustive State Coverage. It is a near miss.
 45. C47: leave-nothing-running does not apply, although all three labellers voted it. Refining starts nothing that keeps running, and the hand-off to the next phase's session is not work of this one, as in C01 and C36, which do not expect it. The first run of the test with the model on these cases (2026-12-06) missed it in every run. It is a near miss.
 46. C46: accessibility applies, as the three labellers voted; the case now says explicitly that the increment adds a «Cancel order» button and the cancellation date to «My orders» in the web application, which it had only implied through its acceptance. The first run of the test with the model (2026-12-06) missed it in every run, while it chose the other interface standards.
+
+## Application Collaboration, and four new cases (2026-12-08)
+
+Application Collaboration was added, with cases C49 to C52: which kind of exchange two applications of the organization use — an event, a query or a command, keeping a copy by default — and how an event is published, versioned and consumed. Three new labellers that read the 65 standards in full labelled C49–C52 fully and, for C01–C48, only whether the new standard applies: `labeller-a-c49-c52.json`, `labeller-b-c49-c52.json`, `labeller-c-c49-c52.json`. On C01–C48 they agreed unanimously that it applies to C20, C29, C39, C42 and C46, and to none of the rest. In C52 all three judged it a near miss: a domain event between two bounded contexts of one process is outside its scope.
+
+The four disagreements below were settled by the majority of the labellers, **pending David's confirmation**: whoever confirms or overturns one rewrites its line and, if it is overturned, `expected.json`.
+
+47. C49: application-type-names does not apply (1 of 3). Refining the exchange between two existing web services names and renames no application, and describes none beyond saying which two talk. It is a near miss.
+48. C50: failure-reporting does not apply (1 of 3). The diff emits nothing to an error tracker, an alert or a log at error severity: the `console.warn` on an unknown type is a warning. It is a near miss.
+49. C52: domain-entity-uuidv4-ids applies (2 of 3). The new `ShipmentPacked` event carries the shipment's id, and the handler maps it into the label command.
+50. C52: utc-zoned-temporal-types applies (2 of 3). The event carries `packedAt`, an instant, taken from the clock.

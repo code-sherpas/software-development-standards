@@ -1,0 +1,171 @@
+# Application Collaboration
+
+## Goal
+
+**When two applications of the organization need each other, the one that needs data keeps its own copy, fed by events the owner publishes, and asks the owner only for what a copy cannot answer. Events are recorded in the same transaction as the change they describe, delivered by one common library, versioned like a stored schema, and consumed so that a repeat, a delay or an outage never leaves the copy wrong.**
+
+An application here is what [Application Type Names](application-type-names.md) calls one: something that runs inside its own runtime boundary. The code that makes two of them talk is [integration logic](integration-logic.md), and every rule of that standard holds. This standard decides what [Integration Logic](integration-logic.md) leaves open: **which kind of exchange** two applications of the organization use for a need, and **how an event is published, versioned and consumed**, so that every pair of applications answers those questions the same way.
+
+The default matters because the obvious one is wrong. Asking the owner every time looks simpler, and it couples every screen of the asker to the owner's availability and latency: the asker is only as up as the owner, and only as fast as the sum of its calls.
+
+## What Counts as In Scope
+
+- Designing, writing, changing or reviewing an exchange between two applications of the organization: adding a call from one to another, a query, a command or an event, or changing one.
+- Publishing an event, recording it, changing its shape or its version, or retiring it.
+- Subscribing to another application's events, handling them, and keeping a copy of its data — a projection — or reading from one.
+- Adding an application that publishes or subscribes, and retiring one.
+- Settling any of the above while refining or splitting work, and judging an existing area that has any of them, as [Auditing a Product Area](auditing-a-product-area.md) does.
+
+Out of scope:
+
+- an exchange whose contract another organization dictates — a payment provider, a hosted identity provider, a platform's webhook: [Integration Logic](integration-logic.md) and [Serialization Boundaries](serialization-boundaries.md) govern it, and its shape is theirs;
+- the parts of one application talking to each other: its browser code and its server, or a co-located part of it as [Application Type Names](application-type-names.md) rule 7 defines one;
+- events between modules or bounded contexts inside one process, which share a transaction and need none of this;
+- an application's own database, which is integration logic but not collaboration: nobody else reads it.
+
+## The Rule
+
+### 1. Project by default; ask the owner only when a copy cannot answer
+
+Every piece of data has one owner: the application whose business logic decides it. Another application that needs it has three ways to get it:
+
+- an **event**: the owner says what happened, and the other keeps its own copy;
+- a **query**: it asks the owner, now;
+- a **command**: it asks the owner to change something the owner decides.
+
+**Keep a copy by default.** A projection kept from the owner's events answers without the owner being up, without a call per item, and with the reader's own filters and joins. Ask the owner instead only when one of these holds, and say which:
+
+- **the answer depends on the owner's rules** — whether an action is allowed, a price that is computed, an availability that is decided at the moment of asking — so a copy of the data would mean copying the rules;
+- **a copy is disproportionate to the use** — a large volume read rarely, or personal data the reader would otherwise store for one occasional need;
+- **the reader needs the owner's truth at that instant**, and a copy that is a few seconds behind would decide wrongly.
+
+**A query is synchronous and paginated by default**, and asynchronous — requested, then collected — when its answer does not fit in one request. It handles both ways a remote call fails, as [Serialization Boundaries](serialization-boundaries.md) requires.
+
+**A change to data another application owns is a command to its owner.** Never a write to the owner's storage, and never an edit of the local copy: the copy changes when the owner's event says it did. The command's outcomes, refusals and the case where nobody answers are listed, as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires, and repeating it is either idempotent or refused by name.
+
+**An event states a fact, not a request.** It says what happened to the owner's data, in the past, and the owner neither knows nor waits for who consumes it. A message that asks its receiver to do something is a command, whatever it is sent through.
+
+### 2. One owner per event type, which publishes its schemas
+
+- **Each event type has exactly one publisher**: the application that owns the data it describes. No other application emits it, re-emits it as its own, or derives one from its copy.
+- **The publisher publishes the schemas of its types**, for every type and version: the type of the data, a validator, and a valid example. They are a package of their own, released from the publisher's repository — for instance `@<organization>/<application>-events` on a package registry. Subscribers import it; a schema copied by hand into a subscriber is debt, as [Serialization Boundaries](serialization-boundaries.md) says of every value read by hand.
+- **The publisher is the application, named as a whole.** Its name in an event is the one [Application Type Names](application-type-names.md) gives it — `alexandria-web-application`, never the name of a co-located part — and publishing events is a contract of its own, designed and named as that application's, as rule 7 of that standard requires.
+
+### 3. The shape of an event
+
+An event is an envelope around the state of one aggregate, in a standard envelope rather than one invented per application — CloudEvents 1.0 in JSON, for instance. It carries:
+
+- **an id**, a UUIDv4 unique within its publisher, so publisher and id identify it across the whole system;
+- **its source**, the publisher's application name;
+- **its type, with its major version** — `user.changed.v1`;
+- **its subject**, the id of the aggregate it describes;
+- **its time**, an instant in UTC, written as ISO 8601 with milliseconds, as [UTC Zoned Temporal Types](utc-zoned-temporal-types.md) and [ISO 8601 Millisecond Precision](iso8601-millisecond-precision.md) require;
+- **the aggregate's version**, a number that grows with every change of that aggregate;
+- **its position** in the publisher's log, which orders delivery;
+- **the trace it belongs to**, as W3C Trace Context carries it, so one operation can be followed across every application it reaches;
+- **its data: the whole state of the aggregate**, not what changed. A subscriber that missed an event, or receives two out of order, still ends with the latest state. A deletion carries the id and the version.
+
+The data names the domain, as [Serialization Boundaries](serialization-boundaries.md) asks of everything that crosses: the aggregate's own fields, in its own vocabulary, not a reduced shape built for one subscriber. It carries only what subscribers are allowed to receive: a field nobody authorized leaves the publisher with every event.
+
+### 4. Versioning
+
+An event type is a stored schema with readers the publisher does not deploy, so [Expand-Contract Schema Changes](expand-contract-schema-changes.md) governs every change to it:
+
+- **Within one major version, only additive changes**, and every subscriber's validator ignores fields it does not know. That is what lets the publisher add a field without waiting for anyone.
+- **A change that removes, renames or narrows anything is a new major version**, shipped by expand and contract: the publisher emits the old and the new version side by side, the subscribers move to the new one, and only then does the publisher stop emitting the old one — readers before writers, as that standard's rule 4 requires.
+- **A type or a version that still has subscriptions cannot be retired**, and the tooling says who uses it.
+- **A subscriber gets the version it asked for**, in events and in the initial copy alike.
+
+### 5. Record in the same transaction, through the common library
+
+- **The event is recorded in the publisher's own database, in the same transaction as the change it describes**, as the last step of the operation. Either both are stored or neither is: there is never a change without its event, nor an event without its change. This is [Database Transaction for Business Logic Entry Points](business-logic-entry-point-database-transaction.md) applied to publishing.
+- **Nothing is sent over the network inside the operation.** Delivery happens after the transaction commits, from what was recorded; a business operation never waits for a subscriber.
+- **The business logic records through an interface it declares**, as [Dependency Direction](dependency-direction.md) requires of every collaborator; the library implements it from outside.
+- **Every application uses the organization's common library** to record, deliver, receive and process events, rather than writing its own log, delivery or retries. The library is where the guarantees of this standard are implemented and tested once; its technical documentation — how to install it, configure it and run it — lives in its own repository, not here.
+- **The publisher delivers to each subscriber in order of position**, one batch after the previous one was accepted. There is no order between different publishers.
+- **What is recorded is not an archive.** The publisher keeps a delivered event only for a bounded retention and the subscriber keeps nothing it has processed, both removed by the library, so neither side accumulates data nothing needs, as Gate 5 of [Pre-Merge Gates](pre-merge-gates.md) requires.
+
+### 6. Subscribe
+
+- **A subscription is declared in the subscriber's code**: the publisher and every type, with its version. The subscriber requests it at start, and requesting it again changes nothing.
+- **The publisher decides who may subscribe to what**, with a list of applications and the types each may receive. A request outside that list is refused with its reason. Every call between applications is authenticated as an application — machine-to-machine credentials, OAuth 2.0 client credentials for instance — and a person's credentials are refused.
+- **A new subscription starts from the current state, not from the beginning of time**: it is registered, the subscriber reads the current state of every aggregate of its types — the initial copy — and then activates, and only then does delivery start, from the moment it was registered. Rebuilding a copy is unsubscribing and subscribing again.
+- **Every event may arrive more than once**, and every handler gives the same result for a repeat: a redelivery is normal, not an anomaly.
+- **The version rule**: the subscriber stores what arrives only when its aggregate version is greater than the one it holds. That rule is what makes the initial copy, the events that cross it, repeats and late arrivals all converge on the latest state.
+- **What arrives is validated at one door, on arrival**, against the publisher's schema, and turned into the subscriber's types there, as [Serialization Boundaries](serialization-boundaries.md) requires. What does not satisfy its schema is refused, and that refusal is a permanent failure (rule 7).
+- **Accepting means stored, not processed.** The subscriber stores what it receives and processes it apart, in order within each subscription. A handler is a thin adapter: it translates the event and delegates to one entry point of the subscriber's business logic, as [Dependency Direction](dependency-direction.md) says of every adapter at the edge.
+- **When an event needs something from another publisher** that has not arrived yet, its handler fails as a transient failure and is retried; it never assumes an order between publishers.
+- **The copy does not widen what anyone sees.** A projection may hold more than one tenant's data; every screen, list and search that reads it keeps the filters and the checks it had when it asked the owner.
+- **An application is unsubscribed before it is retired.** A subscription nobody consumes is never removed automatically: it alerts, and a person removes it.
+
+### 7. Failures and alerts
+
+Every queue — the delivery to one subscriber, and the processing of one subscription — fails in one of two ways, and they are told apart:
+
+- **Transient**: the failure fixes itself — no answer, a timeout, a server error, the database or the credential provider unavailable, a write conflict, something from another publisher not there yet. It is retried without end, with waits that grow up to a ceiling.
+- **Permanent**: retrying does not fix it — the subscriber refuses the batch, the credentials are refused, the handler fails every time. After a few retries the queue **stops**: only that queue, never the others.
+- **A stopped queue resumes only by an explicit action**, and retries at once. **No event is ever skipped** to unblock a queue: skipping one leaves the copy wrong with nothing to show it.
+- **Who classifies**: on delivery, the library, from the answer. On processing, the handler declares which of its failures are transient; the library marks the infrastructure ones; any other failure is permanent.
+
+What is reported and what alerts follows [Failure Reporting](failure-reporting.md): failing is unconditional, reporting belongs to whoever knows whether the failure mattered.
+
+- **A retry that recovers is not reported.** It is the mechanism working.
+- **A stopped queue is the failure nobody recovers from, and is always reported**, by the application where the queue stopped: the publisher when a delivery stops, the subscriber when processing stops.
+- **An alert opens when the flow needs a person**: a queue stopped, a transient failure that has lasted too long, credentials refused, a subscription refused at start, an initial copy that never finished. **Each alert resolves itself** when its condition clears, so an open alert always means something is still wrong.
+- **A call that is refused because it is not authorized does not alert**: the refusal is the system working.
+
+The subscription and each queue have a lifecycle, and every operation of the library has more than one outcome. [Exhaustive State Coverage](exhaustive-state-coverage.md) governs them: the transition tables and the outcomes live with the library, and each application's handlers list their own.
+
+### 8. Each application declares what it publishes and what it subscribes to
+
+- **In its code**: the publisher's list of who may receive which types, and the subscriber's declared subscriptions, as rules 2 and 6 require.
+- **In its documentation**, where the project describes its architecture: every type it publishes, with its versions and who receives it, and every subscription it holds, with its publisher. Who depends on whom is read there, not reconstructed from the code of two repositories.
+
+A change that adds, changes or retires a type or a subscription updates both in the same change.
+
+## Detection
+
+Signs that a collaboration breaks this standard:
+
+- a screen or a job that calls another application once per item it shows or processes;
+- a call to another application to read data that changes rarely and depends on none of its rules;
+- an application writing to another application's database, or editing its local copy of another application's data;
+- a business operation that sends a message or calls another application after its write, inside or outside the transaction, in place of recording an event;
+- an event that carries only what changed, or no aggregate version;
+- a handler that overwrites without comparing versions, or that does something different when the same event arrives twice;
+- a type changed in place in a way that removes, renames or narrows a field;
+- a schema declared by hand in a subscriber;
+- a retry loop that gives up and moves on, or a way to skip an event;
+- an event type, a subscription or a publisher's allow-list nobody documents.
+
+## Why This Rule Exists
+
+**Measured in this organization:** every collaboration between its applications was a synchronous call, and one screen of a web application with thirty people on it made some thirty-two calls to the identity web service to show their names, photos and emails — and showed nothing when the identity web service did not answer. None of the applications had a way to say that something had changed; the only way to know was to ask, every time.
+
+Asking every time is the default nobody chooses on purpose. It looks like the simplest design and it is the most coupled one: the asker's availability becomes the product of every owner's, its latency the sum of its calls, and the owner's load grows with every screen any other application adds. An event recorded with its change and a copy kept from it reverse that: the owner can be down, slow or deploying and every other application keeps working.
+
+What makes a copy trustworthy is not the transport. It is five guarantees: the change and its event are stored together; a subscriber that was down receives everything when it is back; a repeat is processed once; the copy converges on the latest state whatever the order; and a failure nobody can recover from ends in an alert instead of a copy that silently stops moving.
+
+## Review Questions
+
+- For each exchange between two applications: is it an event, a query or a command? If it is a query, which of the three reasons applies?
+- Does anything change data another application owns other than a command to its owner?
+- Does each event type have exactly one publisher, and does the publisher release its schemas?
+- Does the event carry the whole state, the aggregate version, its position and its trace, with its time in UTC and ISO 8601 with milliseconds?
+- Is every change to a type additive within its version, or a new version shipped by expand and contract?
+- Is the event recorded in the same transaction as its change, through the common library, with nothing sent inside the operation?
+- Does every handler give the same result for a repeat, and store only a greater version?
+- Is what arrives validated at one door against the publisher's schema?
+- Does a projection keep every filter the reads it replaced had?
+- Are transient and permanent failures told apart, is no event ever skipped, does a stopped queue report and alert, and does every alert resolve itself?
+- Does each application document what it publishes and what it subscribes to?
+
+## Report the Outcome
+
+When finishing the work, state:
+
+- each exchange between applications the change adds or changes, whether it is an event, a query or a command, and, for a query, which reason applies;
+- for each event type: its publisher, its version, whether the change to it is additive or a new version, and which step of expand and contract it is;
+- for each subscription: its publisher and types, how the initial copy is taken, and how repeats and versions are handled;
+- which failures are transient and which permanent, what reports and what alerts;
+- where the application documents what it publishes and subscribes to, and that it was updated.
