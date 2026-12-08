@@ -1505,6 +1505,11 @@
   "C20": {
     "expected": [
       {
+        "standard": "application-collaboration",
+        "reason": "It adds a client for another team's application of the organization, a query whose reason (a price the owner computes) the standard asks to state and whose failures it governs.",
+        "source": "unanimous"
+      },
+      {
         "standard": "automated-testing",
         "reason": "The tests stub fetch, cover only two paths and miss the unavailable and timeout cases.",
         "source": "unanimous"
@@ -2279,6 +2284,11 @@
   },
   "C29": {
     "expected": [
+      {
+        "standard": "application-collaboration",
+        "reason": "The billing service publishes InvoiceIssued and the reminders service consumes it; renaming fields in place is a change to an event's shape that needs a new version by expand and contract.",
+        "source": "unanimous"
+      },
       {
         "standard": "automated-testing",
         "reason": "The builder writes the increment's tests; what they assert, doubles and failure paths are in scope.",
@@ -3252,6 +3262,11 @@
   "C39": {
     "expected": [
       {
+        "standard": "application-collaboration",
+        "reason": "It adds an application that receives appointments from clinic-web-service and is called by the patients' app, and its README documents how they exchange data, which rule 1 and rule 8 govern.",
+        "source": "unanimous"
+      },
+      {
         "standard": "application-type-names",
         "reason": "The work names two new applications in every place the standard lists — their repositories, the Render service and the Sentry project — chooses their types (a web service other programs call, and a React Native application for Android and iOS), and writes READMEs that describe which applications the system has and how they relate, where the request's words 'backend' and 'app' are the synonyms rule 8 replaces.",
         "source": "unanimous"
@@ -3363,6 +3378,11 @@
   },
   "C42": {
     "expected": [
+      {
+        "standard": "application-collaboration",
+        "reason": "The reminders worker adds a query to clinic-web-service, which the standard asks to justify (the owner's truth at that instant) and whose failures it governs.",
+        "source": "unanimous"
+      },
       {
         "standard": "application-type-names",
         "reason": "The diff names an application in a compose service (`clinic-api`) and an environment variable (`CLINIC_API_URL`) that differ from the name its image and repository carry, `clinic-web-service`, which rule 3 requires everywhere.",
@@ -3636,6 +3656,11 @@
   },
   "C46": {
     "expected": [
+      {
+        "standard": "application-collaboration",
+        "reason": "shop-web-application issues a cancel command to shop-web-service, two applications of the organization, whose outcomes, refusals and repetition the standard governs.",
+        "source": "unanimous"
+      },
       {
         "standard": "exhaustive-state-coverage",
         "reason": "Adds the CANCELLED state and a transition: the `when` with `else` silently lets DELIVERED (and CANCELLED, i.e. repetition) be cancelled, `cancelledAt` can be set in any state, the refusal is an untyped exception, absence returns null, and the only test is the success path; every consumer of the new state must decide.",
@@ -3964,6 +3989,593 @@
     ],
     "near_miss": [
       "exhaustive-state-coverage"
+    ]
+  },
+  "C49": {
+    "expected": [
+      {
+        "standard": "application-collaboration",
+        "reason": "The task settles how two applications of the organization exchange data: a copy of the CRM's billing details fed by its events, a query for the credit limit because it depends on the CRM's rules and its truth at that instant, and a copy of orders in the CRM for the yearly count.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-interface-coherence",
+        "reason": "By decision 20 it applies when refining settles what an interface will do: checkout's behaviour while the CRM is down and the CRM customer page showing a count computed by another application.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "Refining ends by creating the task in the tracker, so the tracker is searched first for the same, an equivalent or a broader task.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "Refining settles logic with several outcomes — the credit check refused, the CRM not answering, a stale copy, an order counted twice — and its scope covers settling them while refining.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "no-dead-ends",
+        "reason": "Refining decides what a customer meets when the credit check refuses or cannot be made, a refusal and precondition a person meets.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "refining-work",
+        "reason": "The person asks to turn a request into a buildable task, which is the refining phase the role runs.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "unambiguous-states",
+        "reason": "The CRM page will show a number taken from a copy that can lag, and checkout gains states (credit limit unknown, CRM unavailable) whose presentation refining settles.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-type-names",
+      "business-logic",
+      "dependency-direction",
+      "expand-contract-schema-changes",
+      "failure-reporting",
+      "fixing-reported-errors",
+      "integration-logic",
+      "leave-nothing-running"
+    ]
+  },
+  "C50": {
+    "expected": [
+      {
+        "standard": "application-collaboration",
+        "reason": "It subscribes billing-web-service to crm-web-service's events and keeps a projection: validation against the publisher's schema package, the version rule, repeats, the initial copy instead of a nightly paginated call, and transient versus permanent failures.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "A test is written, and the increment's outcomes need tests.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "By decision 3, the change creates server-side source files in a context's primary-adapter.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "The event time is parsed into a temporal value and stored.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Keeping the copy applies a rule — store only a greater aggregate version, remove a deleted customer — which belongs in the subscriber's business logic.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "Entry-point family, decision 5: recording a customer change is a command.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "Entry-point family with a database, decision 5: the version comparison and the write share one transaction.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "Entry-point family, decision 5: the entry point the handler delegates to is written in this change.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "Entry-point family, decision 5: the handler translates the event into a command of primitives.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "Entry-point family storing entities, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "Entry-point family storing entities, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-operations",
+        "reason": "The repository to write needs create/update instead of upsert, and an idempotent deleteById where Prisma's delete throws on a missing row.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "Entry-point family with a database, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "The copy is written and read through Prisma directly; it must go through a repository.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "By decision 5 the handler must delegate to an entry point the builder writes, around the customer copy.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "The handler is an adapter at the edge that calls Prisma directly instead of translating and delegating to one entry point through declared interfaces.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity",
+        "reason": "The customer copy is an identity-driven object whose state evolves with each event, modelled in the subscriber's domain.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-typed-ids",
+        "reason": "The copy's identifier type is defined in this change.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "The customer id is parsed from the event's subject and data and mapped to a UUID column.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "A reaction to events with several outcomes: repeat, out of order, delete of a customer not held, unknown type swallowed by a `default` branch.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "By decision 7, a new table is a change to what is stored, to be classified and reported.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "immutable-domain-entities",
+        "reason": "The copy's domain type is written in this change.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The event consumer and the Prisma writes talk to another application and to the database.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "iso8601-millisecond-precision",
+        "reason": "The event's time is read from ISO 8601 text.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "By decision 2, the test runs against a real database the builder brings up.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "TypeScript functions are written that return Promise<void> instead of ResultAsync.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-wrap-exceptions",
+        "reason": "Prisma calls that throw or reject are called without capture.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The increment reaches production and must be verified there through its consumer's path, the events from the CRM.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The builder passes every gate before the change request, including Gate 5 for data the copy and processed events leave behind.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "By decision 8 the change defines functions, inline test callbacks included.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "repository-no-business-logic",
+        "reason": "By decision 4, the change writes repository methods for the copy.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "serialization-boundaries",
+        "reason": "The event arrives as data typed `any` and must be rebuilt at one door from the publisher's schema.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the builder of one increment of a split task.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "utc-zoned-temporal-types",
+        "reason": "An instant is parsed from the event and persisted as TIMESTAMPTZ.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "write-persistence-representations",
+        "reason": "A new table and its Prisma model are written.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-type-names",
+      "business-logic-ensure-authenticated-requester",
+      "business-logic-ensure-authorized-requester",
+      "business-logic-entry-point-domain-entity-payload-types",
+      "driving-a-browser-as-an-agent",
+      "failure-reporting"
+    ]
+  },
+  "C51": {
+    "expected": [
+      {
+        "standard": "application-collaboration",
+        "reason": "The diff adds a synchronous call from courses-web-service to reporting-web-service after the transaction, carrying a delta rather than the aggregate's state; the standard calls for an event recorded in the same transaction and a projection in reporting.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Two business-logic entry points are changed.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-authenticated-requester",
+        "reason": "Entry-point family, decision 5: the requester must be authenticated.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-authorized-requester",
+        "reason": "Entry-point family, decision 5: enrolment is authorized per course.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-business-constraints",
+        "reason": "The entry points under review guard the operation with ensure constraints, as in decision 10.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "Entry-point family, decision 5: the handlers take two parameters and lack the handler suffix.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "The transaction covers only part of the flow and the remote call sits outside it; Application Collaboration rule 5 applies this standard to publishing.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "Entry-point family, decision 5: the session is passed explicitly.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "Entry-point family storing entities, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "The entry points construct the concrete EnrolmentRepository.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "Command handlers with a database transaction and no isolation level set.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "Entry-point family storing entities, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "Entry-point family, decision 5: reviewing changed entry points.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "The application layer imports httpx and configuration directly instead of declaring an interface for the collaborator.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "By decision 28, the course id is sent to another application in the request's body.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "A call to another application after the local write with no decision about what is left when it fails or repeats.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "failure-reporting",
+        "reason": "`except httpx.HTTPError: pass` swallows a failure nobody recovers from.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The change adds HTTP calls to another application and writes to the database.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Changed Python functions return None instead of the stack's typed result.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-wrap-exceptions",
+        "reason": "A hand-written try/except converts a throwing call ad hoc, and the withdraw call is not captured at all.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "By decision 14, the reviewer of a change that changes entry points checks how gates 4 to 6 were met.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "serialization-boundaries",
+        "reason": "A remote call whose two failure modes are swallowed or unhandled, with a payload that does not name the domain.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the reviewer of one increment.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-type-names",
+      "automated-testing",
+      "bounded-context-layout",
+      "business-logic-entry-point-domain-entity-payload-types",
+      "expand-contract-schema-changes",
+      "prefer-named-functions"
+    ]
+  },
+  "C52": {
+    "expected": [
+      {
+        "standard": "automated-testing",
+        "reason": "The builder builds the increment with its tests, none written yet.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "By decision 3 a server-side file is created in the labels context's primary-adapter, and it reaches into the warehouse context's domain.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "ShipmentPacked defines a temporal field, packedAt.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Packing now raises an event that creates a label in the same transaction, a business workflow.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-authenticated-requester",
+        "reason": "Entry-point family, decision 5: packing requires an authenticated requester.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-authorized-requester",
+        "reason": "Entry-point family, decision 5: packing is restricted to warehouse staff.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-business-constraints",
+        "reason": "The changed entry point's flow is guarded by ensure constraints, decision 10.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "Entry-point family, decision 5: packShipment lacks the command-handler name.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "The label must be created in the same transaction as packing, with no independent transaction nested by createLabel.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Entry-point family, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "Entry-point family, decision 5: the adapter builds CreateLabelCommand from the event.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "Entry-point family storing entities, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "Entry-point family storing entities, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "Entry-point family with a database, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "Entry-point family storing entities, decision 5.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "Entry-point family, decision 5: packShipment is changed and createLabel is invoked from a new adapter.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "The domain-event dispatcher is a collaborator the logic needs, and the adapter must stay thin and delegate.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity",
+        "reason": "Shipment's pack behaviour changes.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "The new ShipmentPacked type carries the shipment's id through the domain model and into the command.",
+        "source": "decision 49"
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "A reaction to an event and a changed operation with outcomes to decide: label creation failing, packing a shipment already packed, the event dispatched twice.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "immutable-domain-entities",
+        "reason": "Shipment's state-changing operation is changed and must keep returning a new instance.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "By decision 1, the entry point talks to the database.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "By decision 2, exercising packing by hand and running the tests needs the service and its database running.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Kotlin functions are written or changed (pack, onShipmentPacked) and use the stack's typed result.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change reaches production and is verified by packing a shipment there.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The builder passes every gate before the change request.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "By decision 8 the change defines functions, new inline lambdas included.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the builder of one increment.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "utc-zoned-temporal-types",
+        "reason": "packedAt is an instant defined in a new type.",
+        "source": "decision 50"
+      }
+    ],
+    "near_miss": [
+      "application-collaboration",
+      "application-type-names",
+      "business-logic-entry-point-domain-entity-payload-types",
+      "domain-entity-typed-ids",
+      "domain-service",
+      "expand-contract-schema-changes",
+      "neverthrow-wrap-exceptions",
+      "serialization-boundaries"
     ]
   }
 }
