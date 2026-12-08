@@ -84,6 +84,8 @@ Exhaustive State Coverage was added, with cases C46 to C48: the business-logic c
 
 Application Collaboration was added, with cases C49 to C52: which kind of exchange two applications of the organization use — an event, a query or a command, keeping a copy by default — and how an event is published, versioned and consumed. Three new labellers that read the 65 standards in full labelled C49–C52 fully and, for C01–C48, only whether the new standard applies: `labeller-a-c49-c52.json`, `labeller-b-c49-c52.json`, `labeller-c-c49-c52.json`. On C01–C48 they agreed unanimously that it applies to C20, C29, C39, C42 and C46, and to none of the rest. In C52 all three judged it a near miss: a domain event between two bounded contexts of one process is outside its scope.
 
+After labelling, C52 lost a sentence that restated, in its own words, what the new standard leaves out of its scope; the facts it gave (one service, one deploy, one database, one transaction) stayed, and no label depended on it.
+
 The four disagreements below were settled by the majority of the labellers, **pending David's confirmation**: whoever confirms or overturns one rewrites its line and, if it is overturned, `expected.json`.
 
 47. C49: application-type-names does not apply (1 of 3). Refining the exchange between two existing web services names and renames no application, and describes none beyond saying which two talk. It is a near miss.

@@ -8,7 +8,9 @@ Use the broadest meaning of application: a web application, web service, databas
 
 Integration logic often exists on both sides of the communication. Each participating application may contain code that prepares, sends, receives, validates, translates, or acknowledges data so the integration works end to end.
 
-Treat integration logic as communication-driven code. When both applications belong to the organization, which kind of exchange they use — an event, a query or a command — and how an event is published and consumed is [Application Collaboration](application-collaboration.md). The key question is whether the code exists because one independently running application must exchange data or signals with another.
+Treat integration logic as communication-driven code. The key question is whether the code exists because one independently running application must exchange data or signals with another.
+
+When both applications belong to the organization, which kind of exchange they use — an event, a query or a command — and how an event is published and consumed is [Application Collaboration](application-collaboration.md).
 
 ## What Counts as Integration Logic
 
