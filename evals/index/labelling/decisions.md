@@ -86,7 +86,7 @@ Application Collaboration was added, with cases C49 to C52: which kind of exchan
 
 After labelling, C52 lost a sentence that restated, in its own words, what the new standard leaves out of its scope; the facts it gave (one service, one deploy, one database, one transaction) stayed, and no label depended on it.
 
-The four disagreements below were settled by the majority of the labellers, **pending David's confirmation**: whoever confirms or overturns one rewrites its line and, if it is overturned, `expected.json`.
+The four disagreements below were settled by the majority of the labellers, and David confirmed all four on 2026-12-08.
 
 47. C49: application-type-names does not apply (1 of 3). Refining the exchange between two existing web services names and renames no application, and describes none beyond saying which two talk. It is a near miss.
 48. C50: failure-reporting does not apply (1 of 3). The diff emits nothing to an error tracker, an alert or a log at error severity: the `console.warn` on an unknown type is a warning. It is a near miss.
