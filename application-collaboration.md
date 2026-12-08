@@ -21,7 +21,8 @@ Out of scope:
 - an exchange whose contract another organization dictates — a payment provider, a hosted identity provider, a platform's webhook: [Integration Logic](integration-logic.md) and [Serialization Boundaries](serialization-boundaries.md) govern it, and its shape is theirs;
 - the parts of one application talking to each other: its browser code and its server, or a co-located part of it as [Application Type Names](application-type-names.md) rule 7 defines one;
 - events between modules or bounded contexts inside one process, which share a transaction and need none of this;
-- an application's own database, which is integration logic but not collaboration: nobody else reads it.
+- an application's own database, which is integration logic but not collaboration: nobody else reads it;
+- applications of one product that share one database and one model by design, such as a web service and the worker that runs its scheduled jobs: together they are the one owner of that data, and they meet through it.
 
 ## The Rule
 
@@ -62,7 +63,7 @@ An event is an envelope around the state of one aggregate, in a standard envelop
 - **its time**, an instant in UTC, written as ISO 8601 with milliseconds, as [UTC Zoned Temporal Types](utc-zoned-temporal-types.md) and [ISO 8601 Millisecond Precision](iso8601-millisecond-precision.md) require;
 - **the aggregate's version**, a number that grows with every change of that aggregate;
 - **its position** in the publisher's log, which orders delivery;
-- **the trace it belongs to**, as W3C Trace Context carries it, so one operation can be followed across every application it reaches;
+- **the trace it belongs to** — W3C Trace Context, for instance — so one operation can be followed across every application it reaches;
 - **its data: the whole state of the aggregate**, not what changed. A subscriber that missed an event, or receives two out of order, still ends with the latest state. A deletion carries the id and the version.
 
 The data names the domain, as [Serialization Boundaries](serialization-boundaries.md) asks of everything that crosses: the aggregate's own fields, in its own vocabulary, not a reduced shape built for one subscriber. It carries only what subscribers are allowed to receive: a field nobody authorized leaves the publisher with every event.
@@ -72,6 +73,7 @@ The data names the domain, as [Serialization Boundaries](serialization-boundarie
 An event type is a stored schema with readers the publisher does not deploy, so [Expand-Contract Schema Changes](expand-contract-schema-changes.md) governs every change to it:
 
 - **Within one major version, only additive changes**, and every subscriber's validator ignores fields it does not know. That is what lets the publisher add a field without waiting for anyone.
+- **A new value in a field subscribers branch on — a status, a kind, an enumeration — is not additive.** A subscriber that has never seen it refuses it or has no branch for it, as rule 7 of [Exhaustive State Coverage](exhaustive-state-coverage.md) warns. Either every subscriber learns it and is deployed before the publisher emits it, or it is a new major version.
 - **A change that removes, renames or narrows anything is a new major version**, shipped by expand and contract: the publisher emits the old and the new version side by side, the subscribers move to the new one, and only then does the publisher stop emitting the old one — readers before writers, as that standard's rule 4 requires.
 - **A type or a version that still has subscriptions cannot be retired**, and the tooling says who uses it.
 - **A subscriber gets the version it asked for**, in events and in the initial copy alike.
@@ -82,18 +84,18 @@ An event type is a stored schema with readers the publisher does not deploy, so 
 - **Nothing is sent over the network inside the operation.** Delivery happens after the transaction commits, from what was recorded; a business operation never waits for a subscriber.
 - **The business logic records through an interface it declares**, as [Dependency Direction](dependency-direction.md) requires of every collaborator; the library implements it from outside.
 - **Every application uses the organization's common library** to record, deliver, receive and process events, rather than writing its own log, delivery or retries. The library is where the guarantees of this standard are implemented and tested once; its technical documentation — how to install it, configure it and run it — lives in its own repository, not here.
-- **The publisher delivers to each subscriber in order of position**, one batch after the previous one was accepted. There is no order between different publishers.
+- **The publisher delivers to each subscriber in order of position**, and delivers nothing new until the subscriber has acknowledged what came before. There is no order between different publishers.
 - **What is recorded is not an archive.** The publisher keeps a delivered event only for a bounded retention and the subscriber keeps nothing it has processed, both removed by the library, so neither side accumulates data nothing needs, as Gate 5 of [Pre-Merge Gates](pre-merge-gates.md) requires.
 
 ### 6. Subscribe
 
 - **A subscription is declared in the subscriber's code**: the publisher and every type, with its version. The subscriber requests it at start, and requesting it again changes nothing.
-- **The publisher decides who may subscribe to what**, with a list of applications and the types each may receive. A request outside that list is refused with its reason. Every call between applications is authenticated as an application — machine-to-machine credentials, OAuth 2.0 client credentials for instance — and a person's credentials are refused.
+- **The publisher decides who may subscribe to what**, with a list of applications and the types each may receive. A request outside that list is refused with its reason. Every call to the routes that subscribe, take the initial copy, activate and deliver is authenticated as an application — machine-to-machine credentials, OAuth 2.0 client credentials for instance — and a person's credentials are refused there.
 - **A new subscription starts from the current state, not from the beginning of time**: it is registered, the subscriber reads the current state of every aggregate of its types — the initial copy — and then activates, and only then does delivery start, from the moment it was registered. Rebuilding a copy is unsubscribing and subscribing again.
 - **Every event may arrive more than once**, and every handler gives the same result for a repeat: a redelivery is normal, not an anomaly.
 - **The version rule**: the subscriber stores what arrives only when its aggregate version is greater than the one it holds. That rule is what makes the initial copy, the events that cross it, repeats and late arrivals all converge on the latest state.
 - **What arrives is validated at one door, on arrival**, against the publisher's schema, and turned into the subscriber's types there, as [Serialization Boundaries](serialization-boundaries.md) requires. What does not satisfy its schema is refused, and that refusal is a permanent failure (rule 7).
-- **Accepting means stored, not processed.** The subscriber stores what it receives and processes it apart, in order within each subscription. A handler is a thin adapter: it translates the event and delegates to one entry point of the subscriber's business logic, as [Dependency Direction](dependency-direction.md) says of every adapter at the edge.
+- **The subscriber acknowledges what it has stored, not what it has processed.** It processes what it stored apart, in order within each subscription, so a slow or failing handler never holds up delivery. A handler is a thin adapter: it translates the event and delegates to one entry point of the subscriber's business logic, as [Dependency Direction](dependency-direction.md) says of every adapter at the edge.
 - **When an event needs something from another publisher** that has not arrived yet, its handler fails as a transient failure and is retried; it never assumes an order between publishers.
 - **The copy does not widen what anyone sees.** A projection may hold more than one tenant's data; every screen, list and search that reads it keeps the filters and the checks it had when it asked the owner.
 - **An application is unsubscribed before it is retired.** A subscription nobody consumes is never removed automatically: it alerts, and a person removes it.
@@ -111,8 +113,8 @@ What is reported and what alerts follows [Failure Reporting](failure-reporting.m
 
 - **A retry that recovers is not reported.** It is the mechanism working.
 - **A stopped queue is the failure nobody recovers from, and is always reported**, by the application where the queue stopped: the publisher when a delivery stops, the subscriber when processing stops.
-- **An alert opens when the flow needs a person**: a queue stopped, a transient failure that has lasted too long, credentials refused, a subscription refused at start, an initial copy that never finished. **Each alert resolves itself** when its condition clears, so an open alert always means something is still wrong.
-- **A call that is refused because it is not authorized does not alert**: the refusal is the system working.
+- **An alert opens when the flow needs a person**, in the application whose work is stuck: a queue stopped, where it stopped; a transient failure that has lasted too long, where it is retried; credentials refused, in the application whose credentials they are; a subscription refused at start, in the subscriber; an initial copy that never finished, in the publisher. **Each alert resolves itself** when its condition clears, so an open alert always means something is still wrong.
+- **The application that refuses a call does not alert**: refusing a caller that is not authorized is the system working. Whether that refusal needs a person is for the caller to say, as above.
 
 The subscription and each queue have a lifecycle, and every operation of the library has more than one outcome. [Exhaustive State Coverage](exhaustive-state-coverage.md) governs them: the transition tables and the outcomes live with the library, and each application's handlers list their own.
 
