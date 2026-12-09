@@ -55,7 +55,7 @@ Synchronous or asynchronous, the sender handles both ways a remote call fails, a
 
 **A command is never sent inside an open transaction, and a command and a change to the sender's own data never share one**; what changes is their order:
 
-- **what the sender writes depends on the command's result**: the command goes first, and the change that depends on it after it, once the result is known. Until then — nobody answered, or an asynchronous command was only accepted — the sender writes nothing that depends on the result; it may record that the command is pending, with its key or identifier, and retries it or reads its status. The application that stores a booking only once the other application has confirmed the seat sends the command, and then writes the booking;
+- **what the sender writes depends on the command's result**: the command goes first, and the change that depends on it after it, once the result is known. Until then — nobody answered, or an asynchronous command was only accepted — the sender writes nothing that depends on the result; it records that the command is pending, with its key or identifier, and retries it (nobody answered) or reads its status (accepted). The application that stores a booking only once the other application has confirmed the seat sends the command, and then writes the booking;
 - **the command is a consequence of the sender's change**: the change goes first, and records the command as pending in the same transaction as that change; the command is sent after the commit, and retried with its key until it has an outcome. The application that, once an order is placed, asks another to reserve its stock writes the order and the pending command together, and then sends it.
 
 **An event states a fact, not a request.** It says what happened to the owner's data, in the past, and the owner neither knows nor waits for who consumes it. A message that asks its receiver to do something is a command, whatever it is named or sent through, and is sent as one: a type such as `enrol.student.v1`, published in the hope that someone enrols the student, is a command in disguise.
@@ -189,7 +189,7 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 - Does each event type have exactly one publisher, and does the publisher release its schemas?
 - Does the event carry the whole state, the aggregate version, its position and its trace, with its time in UTC and ISO 8601 with milliseconds?
 - Is every change to a type additive within its version, or a new version shipped by expand and contract?
-- Is the event recorded in the same transaction as its change, through the common library, with nothing sent inside the operation?
+- Is the event recorded in the same transaction as its change, through the common library, with no event sent inside the operation?
 - For each subscription: does it project, react or both? Does a projection take an initial copy, and does a reaction start from its subscription, with any need for history decided explicitly?
 - For each reaction: is it the subscriber's own policy, or something the publisher needs or waits for, which is a command? Does it react to a type that names the fact?
 - Does every handler give the same result for a repeat — a projection storing only a greater version, a reaction checking by the event's publisher and id, or a key of its domain, whether its effect already happened?
