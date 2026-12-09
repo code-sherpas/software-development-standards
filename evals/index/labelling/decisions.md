@@ -99,7 +99,7 @@ Application Collaboration was corrected so that a subscription can react — do 
 
 After labelling, C53 lost a sentence saying the orders team did not know about points, which restated the standard in its own words, and gained the fact that one of loyalty-web-service's queues was stopped for a day last week; no label depended on either.
 
-The disagreements below were settled by the majority of the labellers, and are pending David's confirmation.
+The seven disagreements below were settled by the majority of the labellers, and David confirmed all seven on 2026-12-09.
 
 51. C53: application-type-names does not apply (1 of 3). Documenting the new subscription where the project describes its architecture names and renames no application, as in decision 47. It is a near miss.
 52. C53: business-logic-interface-coherence does not apply (1 of 3). The account page that shows the balance is increment 2; this increment changes no interface and exposes no logic to one, as decision 21 requires. It is a near miss.
