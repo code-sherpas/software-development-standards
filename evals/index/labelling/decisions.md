@@ -92,3 +92,19 @@ The four disagreements below were settled by the majority of the labellers, and 
 48. C50: failure-reporting does not apply (1 of 3). The diff emits nothing to an error tracker, an alert or a log at error severity: the `console.warn` on an unknown type is a warning. It is a near miss.
 49. C52: domain-entity-uuidv4-ids applies (2 of 3). The new `ShipmentPacked` event carries the shipment's id, and the handler maps it into the label command.
 50. C52: utc-zoned-temporal-types applies (2 of 3). The event carries `packedAt`, an instant, taken from the clock.
+
+## Application Collaboration reacts as well as projects, and two new cases (2026-12-09)
+
+Application Collaboration was corrected so that a subscription can react — do something in the subscriber's own domain when something happens in the publisher's — as well as project, and so that a command is a direct call to the receiver, never an event. Its «What Counts as» section now names reacting, so cases C53 and C54 were added. Three new labellers that read the 65 standards in full labelled C53–C54 fully and, for C01–C52, only whether Application Collaboration applies: `labeller-a-c53-c54.json`, `labeller-b-c53-c54.json`, `labeller-c-c53-c54.json`. On C01–C52 they agreed unanimously that it applies to C20, C29, C39, C42, C46, C49, C50 and C51, as before, and to none of the rest. In C54 all three judged it a near miss: a provider's webhook is a contract another organization dictates. The rules on commands — a direct call to the receiver, never an event — were added after the labellers had read the standard; they change neither its scope nor which cases it applies to, but they add a few words to its index entry, so the test with the model runs on this change.
+
+After labelling, C53 lost a sentence saying the orders team did not know about points, which restated the standard in its own words, and gained the fact that one of loyalty-web-service's queues was stopped for a day last week; no label depended on either.
+
+The disagreements below were settled by the majority of the labellers, and are pending David's confirmation.
+
+51. C53: application-type-names does not apply (1 of 3). Documenting the new subscription where the project describes its architecture names and renames no application, as in decision 47. It is a near miss.
+52. C53: business-logic-interface-coherence does not apply (1 of 3). The account page that shows the balance is increment 2; this increment changes no interface and exposes no logic to one, as decision 21 requires. It is a near miss.
+53. C53: iso8601-millisecond-precision does not apply (1 of 3). The diff writes and reads no date as text: the time is taken from the clock and stored as a timestamp. It is a near miss.
+54. C54: creating-tasks applies (2 of 3). Two reported failures, decided on before anything is touched, are recorded as a defect, and the tracker is searched first.
+55. C54: business-logic does not apply (1 of 3). Only an approach is asked for, and no rule is written yet, as in decision 44. It is a near miss.
+56. C54: dependency-direction does not apply (1 of 3). Nothing in the message declares or reaches a collaborator from business logic; the clock the approach may need is decided when it is built. It is a near miss.
+57. C54: failure-reporting does not apply (1 of 3). Nothing decides to emit to an error tracker, an alert or a log at error severity. It is a near miss.

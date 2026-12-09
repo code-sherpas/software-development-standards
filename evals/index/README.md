@@ -62,10 +62,10 @@ The test, like the real agent, receives three parts in this order:
 | `to-increments` | C02, C08 |
 | `ship-increments` | C03 |
 | `fix-error` | C04, C30, C43 |
-| `increment-builder` | C05, C11, C12, C13, C14, C17, C19, C20, C23, C24, C27, C29, C34, C42, C45, C46, C50, C52 |
+| `increment-builder` | C05, C11, C12, C13, C14, C17, C19, C20, C23, C24, C27, C29, C34, C42, C45, C46, C50, C52, C53 |
 | `build-prototype` | C06, C22 |
 | `increment-verifier` | C09 |
-| `none` | C10, C31, C33, C37, C38, C39, C41, C44 |
+| `none` | C10, C31, C33, C37, C38, C39, C41, C44, C54 |
 | `increment-reviewer` | C15, C16, C18, C21, C25, C26, C28, C35, C40, C48, C51 |
 
 ## Expected standards
