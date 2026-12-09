@@ -99,6 +99,8 @@ Application Collaboration was corrected so that a subscription can react — do 
 
 After labelling, C53 lost a sentence saying the orders team did not know about points, which restated the standard in its own words, and gained the fact that one of loyalty-web-service's queues was stopped for a day last week; no label depended on either.
 
+The first run of the test with the model on these cases (2026-12-09, in the merge queue) missed fixing-reported-errors and creating-tasks in every run of C54: as written, the message read as a question about how to design a webhook handler, not as a report that something failed. All three labellers had read it as two failures reported in production, and the labels stand. C54 was reworded to say so plainly — two bugs reported through support, and a request to find out what happened and why before anyone changes anything — with the same facts otherwise; no other label depended on the wording. The same run chose domain-entity-uuidv4-ids in 1 of 3 runs of C52 (decision 49, 2 of 3 labellers), after 2, 2, 2 and 3 of 3 in the four runs of the change that added it; neither C52 nor that standard's entry changed, so it is left as unstable.
+
 The seven disagreements below were settled by the majority of the labellers, and David confirmed all seven on 2026-12-09.
 
 51. C53: application-type-names does not apply (1 of 3). Documenting the new subscription where the project describes its architecture names and renames no application, as in decision 47. It is a near miss.
