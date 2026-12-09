@@ -157,6 +157,7 @@ A change that adds, changes or retires a type or a subscription updates both in 
 - **An application that others call has one protected resource, and only one, in each environment** — the audience of the tokens it accepts; in Auth0, one API — for every operation it offers to other applications and every route of the common library it serves. It is not split into one audience per caller or per kind of exchange.
 - **What an application may call is expressed by authorizing its one client for each protected resource it needs** — in Auth0, granting the Machine to Machine Application access to that API. Needing one more is one more grant to the same client, never a new client.
 - **The client is named after the application**, with the name [Application Type Names](application-type-names.md) gives it — `alexandria-web-application` — never after a part, a use or a counterpart, such as `alexandria-events` or `alexandria-to-identity`. When environments share one credential provider, the environment's qualifier is appended after the name, as that standard's rule 3 does: `alexandria-web-application-staging`.
+- **A person's token does not travel between applications.** An application never forwards to another the token a person called it with, nor exchanges it for another token on that person's behalf: it always calls with its own identity. When the other application needs to know which person the exchange is about, that person is sent as data of the exchange, and the receiver decides with its own rules what it does with it.
 
 One identity per application is what makes a credential mean something: a token names who is calling, a refused, rotated or revoked credential names the one application it affects, and what each application may reach is read from its grants in one place, not reassembled from a client per use.
 
@@ -182,7 +183,8 @@ Signs that a collaboration breaks this standard:
 - a retry loop that gives up and moves on, or a way to skip an event;
 - an event type, a subscription or a publisher's allow-list nobody documents;
 - two machine-to-machine clients for the same application in one environment — one per kind of exchange, per counterpart or per use — a client named after anything but its application, or an application that authenticates as another;
-- an application that offers operations to other applications under more than one protected resource, or audience.
+- an application that offers operations to other applications under more than one protected resource, or audience;
+- an application that forwards to another the token a person called it with, or exchanges it for another token on that person's behalf.
 
 ## Why This Rule Exists
 
@@ -210,6 +212,7 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 - Are transient and permanent failures told apart, is no event ever skipped, does a stopped queue report and alert, and does every alert resolve itself?
 - Does each application document what it publishes and what it subscribes to?
 - Does each application that collaborates have exactly one machine-to-machine client, named after it and used for every exchange — queries, commands and events — and, when others call it, exactly one protected resource? Is what it may call expressed as grants to that one client?
+- Does every call to another application carry the caller's own identity, never a person's token forwarded or exchanged, with the person, when needed, sent as data that the receiver decides on with its own rules?
 
 ## Report the Outcome
 
