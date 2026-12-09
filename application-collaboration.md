@@ -2,7 +2,7 @@
 
 ## Goal
 
-**When two applications of the organization need each other, the one that needs data keeps its own copy, fed by events the owner publishes, and asks the owner only for what a copy cannot answer. Events are recorded in the same transaction as the change they describe, delivered by one common library, versioned like a stored schema, and consumed so that a repeat, a delay or an outage never leaves the copy wrong.**
+**When two applications of the organization need each other, the one that needs data keeps its own copy, fed by events the owner publishes, and asks the owner only for what a copy cannot answer; the one that has its own work to do when something happens in another reacts to the owner's event, without needing a copy of the owner's data. Events are recorded in the same transaction as the change they describe, delivered by one common library, versioned like a stored schema, and consumed so that a repeat, a delay or an outage never leaves a copy wrong nor does a reaction's work twice.**
 
 An application here is what [Application Type Names](application-type-names.md) calls one: something that runs inside its own runtime boundary. The code that makes two of them talk is [integration logic](integration-logic.md), and every rule of that standard holds. This standard decides what [Integration Logic](integration-logic.md) leaves open: **which kind of exchange** two applications of the organization use for a need, and **how an event is published, versioned and consumed**, so that every pair of applications answers those questions the same way.
 
@@ -12,7 +12,7 @@ The default matters because the obvious one is wrong. Asking the owner every tim
 
 - Designing, writing, changing or reviewing an exchange between two applications of the organization: adding a call from one to another, a query, a command or an event, or changing one.
 - Publishing an event, recording it, changing its shape or its version, or retiring it.
-- Subscribing to another application's events, handling them, and keeping a copy of its data — a projection — or reading from one.
+- Subscribing to another application's events and handling them: to keep a copy of its data — a projection — or read from one, to react to them by doing something in the subscriber's own domain, or both.
 - Adding an application that publishes or subscribes, and retiring one.
 - Settling any of the above while refining or splitting work, and judging an existing area that has any of them, as [Auditing a Product Area](auditing-a-product-area.md) does.
 
@@ -42,9 +42,23 @@ Every piece of data has one owner: the application whose business logic decides 
 
 **A query is synchronous and paginated by default**, and asynchronous — requested, then collected — when its answer does not fit in one request. It handles both ways a remote call fails, as [Serialization Boundaries](serialization-boundaries.md) requires.
 
-**A change to data another application owns is a command to its owner.** Never a write to the owner's storage, and never an edit of the local copy: the copy changes when the owner's event says it did. The command's outcomes, refusals and the case where nobody answers are listed, as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires, and repeating it is either idempotent or refused by name.
+**A command is an order from one application to another to do something that is the second's responsibility, when the first needs to know how it ended.** What makes it a command is that interaction, not its transport. A change to data another application owns is always one: never a write to the owner's storage, and never an edit of the local copy — the copy changes when the owner's event says it did.
 
-**An event states a fact, not a request.** It says what happened to the owner's data, in the past, and the owner neither knows nor waits for who consumes it. A message that asks its receiver to do something is a command, whatever it is sent through.
+**A command is a direct call from the sender to an entry point the receiver exposes**, never an event, and it does not go through the event library. The receiver chooses its form by how long fulfilling it takes:
+
+- **synchronous**: the call answers with the result, or with the refusal and its reason;
+- **asynchronous**: the call answers that the command was accepted, with an identifier, and the result is known later — by asking the receiver for it with that identifier, or from the fact the receiver publishes as an event of its own once it is decided — a state of one of its own aggregates, such as an enrolment request accepted or refused — to which the sender subscribes as a reaction, matching it by that identifier.
+
+Either way the sender handles both ways a remote call fails, as [Serialization Boundaries](serialization-boundaries.md) requires, and lists every outcome — done, refused for each reason, nobody answers — as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires. Nobody answering leaves the outcome unknown, because the receiver may have done it: it is a state of its own, pending and retried, not a refusal. So the command carries a key the receiver uses to recognise a repeat, and repeating it is either idempotent or refused by name.
+
+**A command is never sent inside an open transaction.** When the sender needs its result to decide, it sends it before it writes; when it follows a change of the sender's own, the sender records it as pending in the same transaction as that change, sends it after the commit, and retries it with its key until it has an outcome.
+
+**An event states a fact, not a request.** It says what happened to the owner's data, in the past, and the owner neither knows nor waits for who consumes it. A message that asks its receiver to do something is a command, whatever it is named or sent through, and is sent as one: a type such as `enrol.student.v1`, published in the hope that someone enrols the student, is a command in disguise.
+
+**Getting data is one use of an event; reacting is the other.** An application may have its own work to do when something happens in another — schedule a payment reminder when an invoice is issued, grant points when an order is paid — and need none of the owner's data beyond what the event says. It subscribes to the owner's event and reacts, without needing a copy of the owner's data. Whether that is a reaction or a command in disguise depends on whose need it is:
+
+- **the publisher needs it to happen, or waits for its result**: it is a command to the application that does it, with its outcomes and refusals listed, as above. Publishing an event and hoping a subscriber acts on it hides a dependency the publisher has;
+- **it is the subscriber's own policy, which the publisher does not even know**: it is a reaction. The publisher states the fact and its work is done; whether anyone reacts, and how, is the subscriber's decision and lives in the subscriber's business logic. The publisher knows who may subscribe, from its list (rule 6), not what any of them does with what it receives.
 
 ### 2. One owner per event type, which publishes its schemas
 
@@ -67,6 +81,8 @@ An event is an envelope around the state of one aggregate, in a standard envelop
 - **its data: the whole state of the aggregate**, not what changed. A subscriber that missed an event, or receives two out of order, still ends with the latest state. A deletion carries the id and the version.
 
 The data names the domain, as [Serialization Boundaries](serialization-boundaries.md) asks of everything that crosses: the aggregate's own fields, in its own vocabulary, not a reduced shape built for one subscriber. It carries only what subscribers are allowed to receive: a field nobody authorized leaves the publisher with every event.
+
+**The type names the fact.** When a transition is a fact of the publisher's own domain that subscribers react to — an order being paid, an invoice being issued — the publisher emits a type that names it, such as `order.paid.v1`, next to or instead of a generic `order.changed.v1`. It names the fact because the fact is its own, not because of who reacts to it or how: it knows neither. Telling that transition from a generic change would mean comparing the new state with the one before, which only a subscriber holding a copy can do, and every reacting subscriber would infer the fact again, each its own way. A type that names a fact still carries the aggregate's whole state and version, like any other.
 
 ### 4. Versioning
 
@@ -91,9 +107,13 @@ An event type is a stored schema with readers the publisher does not deploy, so 
 
 - **A subscription is declared in the subscriber's code**: the publisher and every type, with its version. The subscriber requests it at start, and requesting it again changes nothing.
 - **The publisher decides who may subscribe to what**, with a list of applications and the types each may receive. A request outside that list is refused with its reason. Every call to the routes that subscribe, take the initial copy, activate and deliver is authenticated as an application — machine-to-machine credentials, OAuth 2.0 client credentials for instance — and a person's credentials are refused there.
-- **A new subscription starts from the current state, not from the beginning of time**: it is registered, the subscriber reads the current state of every aggregate of its types — the initial copy — and then activates, and only then does delivery start, from the moment it was registered. Rebuilding a copy is unsubscribing and subscribing again.
+- **A subscription serves to project, to react, or both**, and what it serves decides how it starts and how it tolerates a repeat.
+- **A subscription that projects starts from the current state, not from the beginning of time**: it is registered, the subscriber reads the current state of every aggregate of its types — the initial copy — and then activates, and only then does delivery start, from the moment it was registered. Rebuilding a copy is unsubscribing and subscribing again.
+- **A subscription that only reacts takes no initial copy**: it is registered and activated, and it reacts to the facts that happen from the moment it was registered. A fact that happened before is not one it was there to react to. A reaction that also needs history — to act on facts from before its subscription — is an explicit decision, stated with the subscription: which facts, from when, and how it gets them — never by taking the states of an initial copy for facts that have just happened. When one subscription both projects and reacts, the initial copy feeds the projection and never the reaction: a state read from it is not a fact that has just happened.
 - **Every event may arrive more than once**, and every handler gives the same result for a repeat: a redelivery is normal, not an anomaly.
-- **The version rule**: the subscriber stores what arrives only when its aggregate version is greater than the one it holds. That rule is what makes the initial copy, the events that cross it, repeats and late arrivals all converge on the latest state.
+- **The version rule, for a projection**: the subscriber stores what arrives only when its aggregate version is greater than the one it holds. That rule is what makes the initial copy, the events that cross it, repeats and late arrivals all converge on the latest state.
+- **For a reaction, the repeat is tolerated in its effect**: before acting, it checks whether that fact has already produced its effect — by the event's publisher and id, recorded in the same transaction as the effect, or by a key of its own domain, such as the reminder that already exists for that invoice — and a repeat changes nothing. A version says which state is newer; it does not say whether the work was done. An effect that leaves the subscriber's transaction — an email, a command to another application — cannot be made to happen once by what the subscriber records: the effect itself is idempotent, or carries a key its receiver uses to recognise a repeat, as a command does (rule 1).
+- **Arriving late is a case the reaction decides.** After an outage, or a stopped queue that resumes, a fact can be processed hours after it happened. The reaction compares the event's time with the clock it is given, as [Dependency Direction](dependency-direction.md) requires of every clock, and decides whether its effect still makes sense — do it, do something else, or do nothing and record why. That decision is one of its outcomes, listed as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires. Doing nothing for a late fact is not skipping an event: the event was processed, and its outcome was decided.
 - **What arrives is validated at one door, on arrival**, against the publisher's schema, and turned into the subscriber's types there, as [Serialization Boundaries](serialization-boundaries.md) requires. What does not satisfy its schema is refused, and that refusal is a permanent failure (rule 7).
 - **The subscriber acknowledges what it has stored, not what it has processed.** It processes what it stored apart, in order within each subscription, so a slow or failing handler never holds up delivery. A handler is a thin adapter: it translates the event and delegates to one entry point of the subscriber's business logic, as [Dependency Direction](dependency-direction.md) says of every adapter at the edge.
 - **The copy is the subscriber's own model of the owner's data**: its domain entities, the entry point that writes them and the repository that stores them follow every standard the subscriber's own entities and entry points follow. Coming from another application does not make them a cache outside the domain, and the entry point fed by the owner's events is the only one that writes them.
@@ -107,7 +127,7 @@ Every queue — the delivery to one subscriber, and the processing of one subscr
 
 - **Transient**: the failure fixes itself — no answer, a timeout, a server error, the database or the credential provider unavailable, a write conflict, something from another publisher not there yet. It is retried without end, with waits that grow up to a ceiling.
 - **Permanent**: retrying does not fix it — the subscriber refuses the batch, the credentials are refused, the handler fails every time. After a few retries the queue **stops**: only that queue, never the others.
-- **A stopped queue resumes only by an explicit action**, and retries at once. **No event is ever skipped** to unblock a queue: skipping one leaves the copy wrong with nothing to show it.
+- **A stopped queue resumes only by an explicit action**, and retries at once. **No event is ever skipped** to unblock a queue: skipping one leaves a copy wrong, or a reaction undone, with nothing to show it.
 - **Who classifies**: on delivery, the library, from the answer. On processing, the handler declares which of its failures are transient; the library marks the infrastructure ones; any other failure is permanent.
 
 What is reported and what alerts follows [Failure Reporting](failure-reporting.md): failing is unconditional, reporting belongs to whoever knows whether the failure mattered.
@@ -122,7 +142,7 @@ The subscription and each queue have a lifecycle, and every operation of the lib
 ### 8. Each application declares what it publishes and what it subscribes to
 
 - **In its code**: the publisher's list of who may receive which types, and the subscriber's declared subscriptions, as rules 2 and 6 require.
-- **In its documentation**, where the project describes its architecture: every type it publishes, with its versions and who receives it, and every subscription it holds, with its publisher. Who depends on whom is read there, not reconstructed from the code of two repositories.
+- **In its documentation**, where the project describes its architecture: every type it publishes, with its versions and who receives it, and every subscription it holds, with its publisher and whether it projects, reacts or both. Who depends on whom is read there, not reconstructed from the code of two repositories.
 
 A change that adds, changes or retires a type or a subscription updates both in the same change.
 
@@ -133,9 +153,15 @@ Signs that a collaboration breaks this standard:
 - a screen or a job that calls another application once per item it shows or processes;
 - a call to another application to read data that changes rarely and depends on none of its rules;
 - an application writing to another application's database, or editing its local copy of another application's data;
-- a business operation that sends a message or calls another application after its write, inside or outside the transaction, in place of recording an event;
+- a business operation that tells another application what happened, by a message or a call after its write, inside or outside the transaction, in place of recording an event;
+- a command sent inside an open transaction, or sent after a write with nothing recording that it is pending;
 - an event that carries only what changed, or no aggregate version;
-- a handler that overwrites without comparing versions, or that does something different when the same event arrives twice;
+- a projection's handler that overwrites without comparing versions, a reaction whose effect happens again when the same event arrives twice, or any handler that does something different for a repeat;
+- a command in disguise: a type that asks for something, such as `enrol.student.v1`, an event published so that one subscriber does something the publisher needs or waits for, or any command sent through the event library;
+- a command whose sender has not listed every outcome — done, each refusal, nobody answers — or an asynchronous one accepted with no identifier to learn its result by;
+- a subscriber that keeps a copy only to tell which transition a generic change was, where the publisher could name the fact;
+- a subscription that only reacts and takes an initial copy nobody decided it needs; a reaction that acts on the states of an initial copy as if they had just happened, or on facts from before its subscription with nobody having decided it should;
+- a reaction with no decision about a fact processed long after it happened;
 - a type changed in place in a way that removes, renames or narrows a field;
 - a schema declared by hand in a subscriber;
 - a retry loop that gives up and moves on, or a way to skip an event;
@@ -147,17 +173,21 @@ Signs that a collaboration breaks this standard:
 
 Asking every time is the default nobody chooses on purpose. It looks like the simplest design and it is the most coupled one: the asker's availability becomes the product of every owner's, its latency the sum of its calls, and the owner's load grows with every screen any other application adds. An event recorded with its change and a copy kept from it reverse that: the owner can be down, slow or deploying and every other application keeps working.
 
-What makes a copy trustworthy is not the transport. It is five guarantees: the change and its event are stored together; a subscriber that was down receives everything when it is back; a repeat is processed once; the copy converges on the latest state whatever the order; and a failure nobody can recover from ends in an alert instead of a copy that silently stops moving.
+What makes a copy trustworthy is not the transport. It is five guarantees: the change and its event are stored together; a subscriber that was down receives everything when it is back; a repeat is processed once, and a reaction's work is done once; the copy converges on the latest state whatever the order; and a failure nobody can recover from ends in an alert instead of a copy that silently stops moving.
 
 ## Review Questions
 
 - For each exchange between two applications: is it an event, a query or a command? If it is a query, which of the three reasons applies?
 - Does anything change data another application owns other than a command to its owner?
+- Is every command a direct call to an entry point of the receiver, never an event? If it is asynchronous, is its result learnt by asking for it with the identifier it was accepted with, or from the receiver's own event? Does the sender list every outcome, and is a repeat idempotent or refused by name?
 - Does each event type have exactly one publisher, and does the publisher release its schemas?
 - Does the event carry the whole state, the aggregate version, its position and its trace, with its time in UTC and ISO 8601 with milliseconds?
 - Is every change to a type additive within its version, or a new version shipped by expand and contract?
 - Is the event recorded in the same transaction as its change, through the common library, with nothing sent inside the operation?
-- Does every handler give the same result for a repeat, and store only a greater version?
+- For each subscription: does it project, react or both? Does a projection take an initial copy, and does a reaction start from its subscription, with any need for history decided explicitly?
+- For each reaction: is it the subscriber's own policy, or something the publisher needs or waits for, which is a command? Does it react to a type that names the fact?
+- Does every handler give the same result for a repeat — a projection storing only a greater version, a reaction checking by the event's publisher and id, or a key of its domain, whether its effect already happened?
+- Does every reaction decide what it does with a fact that arrives late?
 - Is what arrives validated at one door against the publisher's schema?
 - Does a projection keep every filter the reads it replaced had?
 - Are transient and permanent failures told apart, is no event ever skipped, does a stopped queue report and alert, and does every alert resolve itself?
@@ -167,8 +197,8 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 
 When finishing the work, state:
 
-- each exchange between applications the change adds or changes, whether it is an event, a query or a command, and, for a query, which reason applies;
+- each exchange between applications the change adds or changes, whether it is an event, a query or a command; for a query, which reason applies; for a command, whether it is synchronous or asynchronous and how its sender learns the result;
 - for each event type: its publisher, its version, whether the change to it is additive or a new version, and which step of expand and contract it is;
-- for each subscription: its publisher and types, how the initial copy is taken, and how repeats and versions are handled;
+- for each subscription: its publisher and types, and whether it projects, reacts or both; for a projection, how the initial copy is taken and how repeats and versions are handled; for a reaction, why it is a reaction and not a command, that it starts from its subscription or which history it takes and why, how a repeat is kept from repeating its effect, and what it does with a fact that arrives late;
 - which failures are transient and which permanent, what reports and what alerts;
 - where the application documents what it publishes and subscribes to, and that it was updated.

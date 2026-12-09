@@ -1,0 +1,468 @@
+{
+  "C53": {
+    "applies": [
+      {
+        "standard": "application-collaboration",
+        "reason": "loyalty-web-service subscribes to orders-web-service's event to react (grant points): the reaction must react to a type that names the fact (order.paid.v1) instead of keeping an order_status copy to infer the transition, take no initial copy, start from its subscription, keep repeats from granting twice by a domain key, decide late arrivals, validate against the publisher's schema package and delegate to an entry point."
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The handler consumes another application's events and the code reads and writes PostgreSQL, which is an application too (decision 1)."
+      },
+      {
+        "standard": "business-logic",
+        "reason": "One point per whole euro, granted once, only for orders paid after go-live, is a business rule and workflow."
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "A reaction to an event with several outcomes: repetition, a fact arriving late, an order paid before the subscription, each dependency failing, and the transient/permanent failures the handler declares."
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "The handler is an edge adapter that decides outcomes and calls pgx, time.Now() and uuid.NewString() in place; it must translate and delegate, with clock and id generator declared as dependencies."
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "The change creates server-side source files in a web service (internal/points/primaryadapter) and the entry point, domain and repository it needs (decision 3)."
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "The handler must delegate to a business-logic entry point around the points grant (a create), which the builder writes (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "The entry point the handler delegates to is written in this increment (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Same entry point, decision 5."
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "Granting points is a command entry point (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "Same command handler's name, single command parameter and return shape (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "The command type of the new entry point lives with it (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "The command carries order id, customer id, total and event time as primitives (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "Every entry point sets up its execution context (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "The entry point writes to PostgreSQL; the idempotency check and the grant must be one transaction (today they are separate statements on the pool)."
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "A CQS command handler in a transaction on PostgreSQL: REPEATABLE READ, with the concurrent-redelivery conflict to handle."
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "The entry point stores points grants; it must go through a repository instead of raw pgx SQL."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "Go supports interfaces; the entry point depends on a points-grant repository interface."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "The repository exchanges the PointsGrant domain entity, not rows."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-operations",
+        "reason": "A new repository interface is defined (create, findByOrderId or existsBy... for the repeat check)."
+      },
+      {
+        "standard": "repository-no-business-logic",
+        "reason": "The builder writes repository methods; the 'already granted' decision must stay out of them (decision 4)."
+      },
+      {
+        "standard": "business-logic-ensure-business-constraints",
+        "reason": "Guards on the grant (the order is not already granted, the fact happened after the subscription) are business constraints in ensure form."
+      },
+      {
+        "standard": "domain-entity",
+        "reason": "A points grant with its own id, customer, order, points and time is a new domain entity."
+      },
+      {
+        "standard": "immutable-domain-entities",
+        "reason": "The new PointsGrant entity is written in this change."
+      },
+      {
+        "standard": "domain-entity-typed-ids",
+        "reason": "A new domain entity is introduced, a subscriber-side model referencing another application's ids, in Go (nominal)."
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "The grant id is generated, and order and customer ids are parsed from the event and mapped to UUID columns."
+      },
+      {
+        "standard": "aggregate-boundaries",
+        "reason": "PointsGrant references an order and a customer by identity; the boundary and reference style must be decided."
+      },
+      {
+        "standard": "domain-entity-reference-optionality",
+        "reason": "PointsGrant holds single-value references (orderId, customerId) whose required/optional nature must be decided."
+      },
+      {
+        "standard": "domain-entity-reference-direction",
+        "reason": "PointsGrant holds references to order and customer that must be justified by its own invariants (one grant per order)."
+      },
+      {
+        "standard": "write-persistence-representations",
+        "reason": "The migration defines new tables (points_grant, order_status)."
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "Any change to what is stored, additive included (decision 7): new tables to classify and report, and the order_status table the reaction should not have."
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "granted_at and the event's time are defined, stored and compared (late-arrival decision)."
+      },
+      {
+        "standard": "utc-zoned-temporal-types",
+        "reason": "granted_at is an instant written to TIMESTAMPTZ from time.Now() (local), and the event time is an instant parsed for the late check."
+      },
+      {
+        "standard": "iso8601-millisecond-precision",
+        "reason": "The event's time arrives as ISO 8601 text and is parsed to decide whether the fact is late or predates the subscription."
+      },
+      {
+        "standard": "serialization-boundaries",
+        "reason": "The event crosses a queue boundary: the payload is read by hand with a local struct and ignored errors, instead of being rebuilt through one door with the publisher's schema."
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Every Go function written uses the stack's (value, error) equivalent; the diff discards an error with _ =."
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "The Handle callback is a non-trivial anonymous function literal."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "The builder writes the tests for the reaction, including repeats and late facts."
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The builder passes the gates: a migration, an entry point (message consumer), data left behind (order_status copy, retained grants)."
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change reaches production and the builder writes its post-deploy plan; the consumer is the event flow from orders-web-service."
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent runs as the increment's builder."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Testing and exercising the handler needs PostgreSQL and the running service (decision 2)."
+      },
+      {
+        "standard": "application-type-names",
+        "reason": "Application Collaboration rule 8 makes the builder document the new subscription and its publisher in the architecture documentation, which describes how applications relate."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "business-logic-ensure-authenticated-requester",
+        "reason": "The entry point is invoked by an event handler for a system fact, not by a requester (as C23)."
+      },
+      {
+        "standard": "business-logic-ensure-authorized-requester",
+        "reason": "Same: no requester whose permission to check; authenticating the publisher is the library's job."
+      },
+      {
+        "standard": "business-logic-entry-point-domain-entity-payload-types",
+        "reason": "The grant command returns nothing under CQS (as C46)."
+      },
+      {
+        "standard": "domain-service",
+        "reason": "The grant rule involves one aggregate; no cross-aggregate logic."
+      },
+      {
+        "standard": "failure-reporting",
+        "reason": "The diff emits nothing to a tracker or alert; classifying failures and stopping a queue is the library's (as C50)."
+      },
+      {
+        "standard": "neverthrow-wrap-exceptions",
+        "reason": "Go returns errors as values; nothing is thrown to wrap."
+      },
+      {
+        "standard": "business-logic-interface-coherence",
+        "reason": "No interface in this increment; the balance page is increment 2."
+      },
+      {
+        "standard": "unambiguous-states",
+        "reason": "No state a person sees is shown in this increment."
+      },
+      {
+        "standard": "collaborating-across-agent-sessions",
+        "reason": "orders-web-service belongs to another team, not another agent session; asking for order.paid.v1 goes through the coordinator to the person."
+      }
+    ]
+  },
+  "C54": {
+    "applies": [
+      {
+        "standard": "integration-logic",
+        "reason": "The approach concerns the webhook handler that receives Stripe's events (and writes enrolments to the database)."
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "Settling a reaction to an event: the repeated delivery and the fact processed hours late are outcomes to decide (idempotent effect, late-arrival decision)."
+      },
+      {
+        "standard": "fixing-reported-errors",
+        "reason": "The person reports two failures seen in production (duplicate welcome emails, wrong 'starts in 10 minutes' emails after an outage); triage ends at an approach and a question before fixing."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "application-collaboration",
+        "reason": "Stripe's webhook is a contract another organization dictates, out of its scope, even though its reaction rules (idempotent effect, late facts) look identical."
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Only an approach is asked; no code applying the rule is written yet (as decision 44)."
+      },
+      {
+        "standard": "refining-work",
+        "reason": "A reported error is out of its scope."
+      },
+      {
+        "standard": "failure-reporting",
+        "reason": "Nothing in the question decides what is emitted to error tracking."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Giving an approach starts nothing that keeps running."
+      },
+      {
+        "standard": "internationalization",
+        "reason": "The welcome email's text may change later, but no text is written now."
+      }
+    ]
+  },
+  "application-collaboration in C01-C52": {
+    "C01": {
+      "applies": false,
+      "reason": "Refining patient self-rescheduling inside one clinic product; no exchange between two applications of the organization is named."
+    },
+    "C02": {
+      "applies": false,
+      "reason": "Splitting a CSV export and a field rename; the API's consumers are external integration partners, a third party's use, not another application of the organization."
+    },
+    "C03": {
+      "applies": false,
+      "reason": "Coordinating increments around a payment provider, a third-party contract."
+    },
+    "C04": {
+      "applies": false,
+      "reason": "Triage of a TypeError in a mapping inside the booking adapter; nothing says the calendar is another application of the organization nor that an exchange is designed or changed."
+    },
+    "C05": {
+      "applies": false,
+      "reason": "Duplicating a course inside one application; the blocker is another session's check."
+    },
+    "C06": {
+      "applies": false,
+      "reason": "An onboarding prototype; no applications exchange anything."
+    },
+    "C07": {
+      "applies": false,
+      "reason": "Natural-language calendar edits through an LLM provider, a third party."
+    },
+    "C08": {
+      "applies": false,
+      "reason": "Summaries through an external LLM provider; no exchange between the organization's applications."
+    },
+    "C09": {
+      "applies": false,
+      "reason": "Verifying a receipt email and checkout in production; payment provider is a third party."
+    },
+    "C10": {
+      "applies": false,
+      "reason": "Rotating a third-party webhook secret and switching a flag."
+    },
+    "C11": {
+      "applies": false,
+      "reason": "Renaming a column inside one application."
+    },
+    "C12": {
+      "applies": false,
+      "reason": "A new table in one application's own database."
+    },
+    "C13": {
+      "applies": false,
+      "reason": "Domain model only, no exchange."
+    },
+    "C14": {
+      "applies": false,
+      "reason": "A command and server action inside one web application."
+    },
+    "C15": {
+      "applies": false,
+      "reason": "Order service with Prisma inside one application."
+    },
+    "C16": {
+      "applies": false,
+      "reason": "A JPA repository of one application."
+    },
+    "C17": {
+      "applies": false,
+      "reason": "Seat transfer command inside one application."
+    },
+    "C18": {
+      "applies": false,
+      "reason": "Invoice listing and check inside one application."
+    },
+    "C19": {
+      "applies": false,
+      "reason": "Payflow's webhook is a contract another organization dictates."
+    },
+    "C20": {
+      "applies": true,
+      "reason": "A client calling the pricing service, another team's application of the organization: a query whose kind (query vs copy) and reason must be decided."
+    },
+    "C21": {
+      "applies": false,
+      "reason": "Front-desk form and server action of one web application."
+    },
+    "C22": {
+      "applies": false,
+      "reason": "A kanban prototype."
+    },
+    "C23": {
+      "applies": false,
+      "reason": "A purge job on the service's own worker and storage."
+    },
+    "C24": {
+      "applies": false,
+      "reason": "Search interpreted by a third-party LLM provider."
+    },
+    "C25": {
+      "applies": false,
+      "reason": "Tests for a local parser."
+    },
+    "C26": {
+      "applies": false,
+      "reason": "Documentation of a public API for external consumers and an ADR about aggregates."
+    },
+    "C27": {
+      "applies": false,
+      "reason": "CI workflow change."
+    },
+    "C28": {
+      "applies": false,
+      "reason": "A move inside one codebase; Stripe is a third party."
+    },
+    "C29": {
+      "applies": true,
+      "reason": "The billing service publishes InvoiceIssued and the reminders service reacts to it: changing an event's shape between two applications (a rename is a new version, and the reaction's idempotency and envelope apply)."
+    },
+    "C30": {
+      "applies": false,
+      "reason": "The partner widget is an external consumer of the API; the fix is in the HTTP adapter."
+    },
+    "C31": {
+      "applies": false,
+      "reason": "Splitting a pull request; no exchange between applications."
+    },
+    "C32": {
+      "applies": false,
+      "reason": "Audit of a class-booking area; nothing describes an exchange with another application of the organization."
+    },
+    "C33": {
+      "applies": false,
+      "reason": "Audit of expense approvals; the accounting export is not described as an exchange with another application of the organization."
+    },
+    "C34": {
+      "applies": false,
+      "reason": "An interface calling its own server."
+    },
+    "C35": {
+      "applies": false,
+      "reason": "A component polling its own application's API."
+    },
+    "C36": {
+      "applies": false,
+      "reason": "Refining a price audit; the supplier sync is a third party's feed."
+    },
+    "C37": {
+      "applies": false,
+      "reason": "Recording two findings in the tracker."
+    },
+    "C38": {
+      "applies": false,
+      "reason": "Editing a task in the tracker."
+    },
+    "C39": {
+      "applies": true,
+      "reason": "Adding a new application that receives the appointments from the clinic product's applications and that the app calls: adding an application that collaborates, whose exchanges must be settled."
+    },
+    "C40": {
+      "applies": false,
+      "reason": "Adding an existing service to the local compose stack and describing it; no exchange is added or changed."
+    },
+    "C41": {
+      "applies": false,
+      "reason": "Renaming a folder inside one service."
+    },
+    "C42": {
+      "applies": true,
+      "reason": "The reminders worker queries clinic-web-service, another application of the organization, for the appointment's current state; the reason for a query over a copy must be stated."
+    },
+    "C43": {
+      "applies": false,
+      "reason": "Triage of a save button failing inside one application."
+    },
+    "C44": {
+      "applies": false,
+      "reason": "Browser tool configuration for agents."
+    },
+    "C45": {
+      "applies": false,
+      "reason": "End-to-end specs."
+    },
+    "C46": {
+      "applies": true,
+      "reason": "shop-web-application, a separate application, calls a new cancel command on shop-web-service: a command between two applications of the organization."
+    },
+    "C47": {
+      "applies": false,
+      "reason": "Refining membership pauses inside one product; app and back office are not described as separate applications exchanging data."
+    },
+    "C48": {
+      "applies": false,
+      "reason": "A badge component inside one web application."
+    },
+    "C49": {
+      "applies": true,
+      "reason": "Refining how the orders web service gets CRM data (copy vs query for the credit limit) and how the CRM gets order counts: the central question of the standard."
+    },
+    "C50": {
+      "applies": true,
+      "reason": "billing-web-service subscribes to the CRM's events to keep a projection; the initial copy and version rule apply."
+    },
+    "C51": {
+      "applies": true,
+      "reason": "courses-web-service notifies reporting-web-service with an HTTP call after commit instead of an event recorded in the transaction."
+    },
+    "C52": {
+      "applies": false,
+      "reason": "A domain event between two bounded contexts of one process sharing a transaction, which the standard leaves out."
+    }
+  }
+}

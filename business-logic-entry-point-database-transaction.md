@@ -33,7 +33,7 @@ The rationale:
 - **An open transaction pins a pooled connection for as long as the other application takes**, and holds its snapshot for that long. Remote latency becomes pool exhaustion and wider write-conflict windows.
 - **The ORM expires a transaction that stays open past its limit.** Measured in this organization: three reads from a payment processor took 5.2 s together, the write that followed landed on a transaction the ORM had already expired after 5 s, and the record stayed stale. Raising the limit only moves the cliff, unless every call also has a deadline — and then the connection is still held until it.
 
-The exception covers only calls that **change nothing at the other application** — retrievals. A call that creates, charges, sends or publishes is a side effect, and where it sits relative to the transaction is a separate decision. For an event to another application of the organization, [Application Collaboration](application-collaboration.md) makes it: the event is recorded inside the transaction and delivered after it commits.
+The exception covers only calls that **change nothing at the other application** — retrievals. A call that creates, charges, sends or publishes is a side effect, and where it sits relative to the transaction is a separate decision. For an event or a command to another application of the organization, [Application Collaboration](application-collaboration.md) makes it: the event is recorded inside the transaction and delivered after it commits, and a command is never sent inside it.
 
 When an entry point takes this exception:
 

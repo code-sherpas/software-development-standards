@@ -4577,5 +4577,260 @@
       "neverthrow-wrap-exceptions",
       "serialization-boundaries"
     ]
+  },
+  "C53": {
+    "expected": [
+      {
+        "standard": "aggregate-boundaries",
+        "reason": "The points grant refers to an order and a customer owned elsewhere, by identity, and the boundary is decided.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "application-collaboration",
+        "reason": "loyalty-web-service subscribes to orders-web-service's order.changed.v1 to react (grant points): a reaction must take no initial copy, react to a type that names the fact (order.paid.v1 instead of inferring it from a kept status), check repeats by event id or a domain key, decide late arrivals, validate against the publisher's schema package, delegate to an entry point and be documented.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "The builder builds the increment with its tests, including repeat and late-arrival cases.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "The change creates new server-side source files in a web service (internal/points/primaryadapter), so their context and layer placement is decided (decision 3).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "granted_at and the event's time are temporal values defined, created and compared (late arrival).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Granting one point per whole euro when an order becomes paid, once per order, and nothing for orders paid before go-live is a business rule and workflow.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-business-constraints",
+        "reason": "Guards such as 'ensure the order has not already granted points' and 'ensure the fact happened after the subscription' protect the grant operation.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "Decision 5: the command type and errors of the new entry point live with it.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "Decision 5: granting points is a command and must be classified and shaped as one.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "Decision 5: the new command handler takes one command parameter and follows the naming and return conventions.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "The entry point writes to PostgreSQL; the grant and the record that prevents a repeat must be in one transaction (today two separate Execs and an unchecked read).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "Decision 5: the new entry point sets up its execution context.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "Decision 5: the entry point the subscriber's handler delegates to is written in this increment.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Decision 5: the new entry point chooses between a top-level function and a struct.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "Decision 5: the command built from the event carries ids, amounts and the event's time as primitives.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "Repository methods for the new points grant exchange domain types, not rows.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "Go supports interfaces; the entry point depends on a repository interface, not on pgxpool.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-operations",
+        "reason": "New repository operations (create, existsBy order id, etc.) follow the canonical names and error model.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "A command handler on PostgreSQL opening a transaction uses REPEATABLE READ, with the conflict a concurrent redelivery can cause.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "The handler issues raw SQL through pgxpool; the entry point must store points grants through a repository.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "The handler must delegate to a business-logic entry point of loyalty-web-service (e.g. a create/grant points command), whose kind is chosen from the standard set (decision 5).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "The primary adapter decides (compares statuses, computes points) instead of translating and delegating, and reads the clock (time.Now) and the id generator (uuid.NewString) in place and the db pool directly.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity",
+        "reason": "A points grant is a new domain entity with its own identity, owned by loyalty-web-service.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-reference-direction",
+        "reason": "The new entity holds customer and order references, which must be justified by its own invariants (grant once per order).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-reference-optionality",
+        "reason": "The new entity's single-value references (customerId, orderId) are declared required or optional.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-typed-ids",
+        "reason": "A new domain entity is introduced in Go, a nominal type system, so its id type is chosen.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "The grant's id is generated with uuid.NewString and order and customer ids are parsed from the event and stored as UUIDs.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "A reaction to an event with several outcomes: repetition, late arrival, out-of-order events, orders paid before the subscription, the database failing, and transient vs permanent failures must all be listed and tested.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "Decision 7: the migration adds tables, an additive change to what is stored that must be classified and reported.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "immutable-domain-entities",
+        "reason": "The new points grant entity is written and must be immutable.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The handler receives, unmarshals and acknowledges another application's events and the code reads and writes the service's PostgreSQL database.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Decision 2: exercising the handler and running its tests needs PostgreSQL and the service running locally.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Go's (value, error) is the stack's typed result: every function written returns it, and the QueryRow error is discarded with _.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change reaches production, and its builder writes the post-deploy plan for verifying the reaction as orders-web-service's events arrive.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "As builder it passes the gates; the change adds an entry point (a message consumer) and a migration.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "The Handle callback is a non-trivial anonymous function literal.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "repository-no-business-logic",
+        "reason": "Decision 4: repository methods are written for the new tables, and the grant-once/paid logic must not move into them.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "serialization-boundaries",
+        "reason": "The event's data arrives as JSON and is read by hand into a local orderData struct instead of being rebuilt through one door from the publisher's published schema.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the increment's builder and follows that role (asks through the coordinator about the missing order.paid.v1 type, has it reviewed, stops).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "utc-zoned-temporal-types",
+        "reason": "granted_at is an instant stored as TIMESTAMPTZ and created with time.Now() in local time instead of UTC from an injected clock.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "write-persistence-representations",
+        "reason": "The migration defines the order_status and points_grant tables; their columns, nullability and no-default rule apply.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-type-names",
+      "business-logic-ensure-authenticated-requester",
+      "business-logic-ensure-authorized-requester",
+      "business-logic-entry-point-domain-entity-payload-types",
+      "business-logic-interface-coherence",
+      "domain-service",
+      "failure-reporting",
+      "iso8601-millisecond-precision",
+      "neverthrow-wrap-exceptions",
+      "no-dead-ends",
+      "unambiguous-states"
+    ]
+  },
+  "C54": {
+    "expected": [
+      {
+        "standard": "creating-tasks",
+        "reason": "Fixing Reported Errors records the defect as a task, which requires searching the tracker first.",
+        "source": "decision 54"
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "The cause is unhandled outcomes of a reaction to an event: repetition and late arrival must be decided, and their neighbouring cells checked.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "fixing-reported-errors",
+        "reason": "The person reports two failures seen in production (duplicate welcome emails, stale emails after the outage): triage, root cause, task and asking before fixing apply, as they asked.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The handler receives and acknowledges Stripe's checkout.session.completed webhook, a third party's contract, and its redelivery behaviour.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-collaboration",
+      "business-logic",
+      "dependency-direction",
+      "failure-reporting",
+      "internationalization",
+      "post-deploy-verification",
+      "serialization-boundaries"
+    ]
   }
 }
