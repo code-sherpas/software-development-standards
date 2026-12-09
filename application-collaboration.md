@@ -53,7 +53,10 @@ Every piece of data has one owner: the application whose business logic decides 
 
 Synchronous or asynchronous, the sender handles both ways a remote call fails, as [Serialization Boundaries](serialization-boundaries.md) requires, and lists every outcome — done, refused for each reason, nobody answers — as [Exhaustive State Coverage](exhaustive-state-coverage.md) requires. Nobody answering leaves the outcome unknown, because the receiver may have done it: it is a state of its own, pending and retried, not a refusal. So the command carries a key the receiver uses to recognise a repeat, and repeating it is either idempotent or refused by name.
 
-**A command is never sent inside an open transaction.** When the sender needs its result to decide, it sends it before it writes; when it follows a change of the sender's own, the sender records it as pending in the same transaction as that change, sends it after the commit, and retries it with its key until it has an outcome.
+**A command and a change to the sender's own data never share a transaction**; what changes is their order:
+
+- **what the sender writes depends on the command's result**: the command goes first, and the sender's own change after it, once the result is known. A booking that is stored only once the other application has confirmed the seat sends the command and then writes;
+- **the command is a consequence of the sender's change**: the change goes first, and records the command as pending in its own transaction; the command is sent after the commit, and retried with its key until it has an outcome. An order that, once placed, asks the other application to reserve its stock writes the order and the pending command together, and then sends it.
 
 **An event states a fact, not a request.** It says what happened to the owner's data, in the past, and the owner neither knows nor waits for who consumes it. A message that asks its receiver to do something is a command, whatever it is named or sent through, and is sent as one: a type such as `enrol.student.v1`, published in the hope that someone enrols the student, is a command in disguise.
 
@@ -156,7 +159,7 @@ Signs that a collaboration breaks this standard:
 - a call to another application to read data that changes rarely and depends on none of its rules;
 - an application writing to another application's database, or editing its local copy of another application's data;
 - a business operation that tells another application what happened, by a message or a call after its write, inside or outside the transaction, in place of recording an event;
-- a command sent inside an open transaction, or sent after a write with nothing recording that it is pending;
+- a command sent inside the transaction of the sender's own change; a change written before the result of a command it depends on is known; a command that follows a change sent with nothing recording it as pending;
 - an event that carries only what changed, or no aggregate version;
 - a projection's handler that overwrites without comparing versions, a reaction whose effect happens again when the same event arrives twice, or any handler that does something different for a repeat;
 - a command in disguise: a type that asks for something, such as `enrol.student.v1`, an event published so that one subscriber does something the publisher needs or waits for, or any command sent through the event library;
