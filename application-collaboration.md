@@ -161,7 +161,7 @@ Signs that a collaboration breaks this standard:
 - a projection's handler that overwrites without comparing versions, a reaction whose effect happens again when the same event arrives twice, or any handler that does something different for a repeat;
 - a command in disguise: a type that asks for something, such as `enrol.student.v1`, an event published so that one subscriber does something the publisher needs or waits for, or any command sent through the event library;
 - a sender that waits for the result of its command by listening to the receiver's events, or a receiver that delivers the result of a command by a callback, a webhook or any other push to the sender;
-- a command whose sender has not listed every outcome — done, each refusal, nobody answers — or an asynchronous one accepted with no identifier to learn its result by;
+- a command whose sender has not listed every outcome — done, each refusal, nobody answers — or an asynchronous one accepted with no identifier, or whose receiver exposes no status to read its result with it;
 - a subscriber that keeps a copy only to tell which transition a generic change was, where the publisher could name the fact;
 - a subscription that only reacts and takes an initial copy nobody decided it needs; a reaction that acts on the states of an initial copy as if they had just happened, or on facts from before its subscription with nobody having decided it should;
 - a reaction with no decision about a fact processed long after it happened;
@@ -200,7 +200,7 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 
 When finishing the work, state:
 
-- each exchange between applications the change adds or changes, whether it is an event, a query or a command; for a query, which reason applies; for a command, whether it is synchronous or asynchronous and how its sender learns the result;
+- each exchange between applications the change adds or changes, whether it is an event, a query or a command; for a query, which reason applies; for a command, whether it is synchronous or asynchronous and, for an asynchronous one, the status its sender reads and with which identifier;
 - for each event type: its publisher, its version, whether the change to it is additive or a new version, and which step of expand and contract it is;
 - for each subscription: its publisher and types, and whether it projects, reacts or both; for a projection, how the initial copy is taken and how repeats and versions are handled; for a reaction, why it is a reaction and not a command, that it starts from its subscription or which history it takes and why, how a repeat is kept from repeating its effect, and what it does with a fact that arrives late;
 - which failures are transient and which permanent, what reports and what alerts;
