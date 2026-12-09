@@ -2,9 +2,9 @@
 
 ## Goal
 
-**When two applications of the organization need each other, the one that needs data keeps its own copy, fed by events the owner publishes, and asks the owner only for what a copy cannot answer; the one that has its own work to do when something happens in another reacts to the owner's event, without needing a copy of the owner's data. Events are recorded in the same transaction as the change they describe, delivered by one common library, versioned like a stored schema, and consumed so that a repeat, a delay or an outage never leaves a copy wrong nor does a reaction's work twice.**
+**When two applications of the organization need each other, the one that needs data keeps its own copy, fed by events the owner publishes, and asks the owner only for what a copy cannot answer; the one that has its own work to do when something happens in another reacts to the owner's event, without needing a copy of the owner's data. Events are recorded in the same transaction as the change they describe, delivered by one common library, versioned like a stored schema, and consumed so that a repeat, a delay or an outage never leaves a copy wrong nor does a reaction's work twice. Each application takes part with one identity.**
 
-An application here is what [Application Type Names](application-type-names.md) calls one: something that runs inside its own runtime boundary. The code that makes two of them talk is [integration logic](integration-logic.md), and every rule of that standard holds. This standard decides what [Integration Logic](integration-logic.md) leaves open: **which kind of exchange** two applications of the organization use for a need, and **how an event is published, versioned and consumed**, so that every pair of applications answers those questions the same way.
+An application here is what [Application Type Names](application-type-names.md) calls one: something that runs inside its own runtime boundary. The code that makes two of them talk is [integration logic](integration-logic.md), and every rule of that standard holds. This standard decides what [Integration Logic](integration-logic.md) leaves open: **which kind of exchange** two applications of the organization use for a need, **how an event is published, versioned and consumed**, and **with which identity each application takes part**, so that every pair of applications answers those questions the same way.
 
 The default matters because the obvious one is wrong. Asking the owner every time looks simpler, and it couples every screen of the asker to the owner's availability and latency: the asker is only as up as the owner, and only as fast as the sum of its calls.
 
@@ -111,7 +111,7 @@ An event type is a stored schema with readers the publisher does not deploy, so 
 ### 6. Subscribe
 
 - **A subscription is declared in the subscriber's code**: the publisher and every type, with its version. The subscriber requests it at start, and requesting it again changes nothing.
-- **The publisher decides who may subscribe to what**, with a list of applications and the types each may receive. A request outside that list is refused with its reason. Every call to the routes that subscribe, take the initial copy, activate and deliver is authenticated as an application — machine-to-machine credentials, OAuth 2.0 client credentials for instance — and a person's credentials are refused there.
+- **The publisher decides who may subscribe to what**, with a list of applications and the types each may receive. A request outside that list is refused with its reason. Every call to the routes that subscribe, take the initial copy, activate and deliver is authenticated as an application, with that application's one identity (rule 9) — machine-to-machine credentials, OAuth 2.0 client credentials for instance — and a person's credentials are refused there.
 - **A subscription serves to project, to react, or both**, and what it serves decides how it starts and how it tolerates a repeat.
 - **A subscription that projects starts from the current state, not from the beginning of time**: it is registered, the subscriber reads the current state of every aggregate of its types — the initial copy — and then activates, and only then does delivery start, from the moment it was registered. Rebuilding a copy is unsubscribing and subscribing again.
 - **A subscription that only reacts takes no initial copy**: it is registered and activated, and it reacts to the facts that happen from the moment it was registered. A fact that happened before is not one it was there to react to. A reaction that also needs history — to act on facts from before its subscription — is an explicit decision, stated with the subscription: which facts, from when, and how it gets them — never by taking the states of an initial copy for facts that have just happened. When one subscription both projects and reacts, the initial copy feeds the projection and never the reaction: a state read from it is not a fact that has just happened.
@@ -151,6 +151,15 @@ The subscription and each queue have a lifecycle, and every operation of the lib
 
 A change that adds, changes or retires a type or a subscription updates both in the same change.
 
+### 9. One identity per application at the credential provider
+
+- **An application that calls another application of the organization has one machine-to-machine client at the organization's credential provider, and only one, in each environment** — in Auth0, one Machine to Machine Application — **and it is its identity in every exchange with another application of the organization**: the queries and commands it sends, and every call the common library makes for its events, to subscribe, take the initial copy, activate and deliver. It never authenticates as another application, and it never gets a second client for a kind of exchange, a counterpart or a use.
+- **An application that others call has one protected resource, and only one, in each environment** — the audience of the tokens it accepts; in Auth0, one API — for every operation it offers to other applications and every route of the common library it serves. It is not split into one audience per caller or per kind of exchange.
+- **What an application may call is expressed by authorizing its one client for each protected resource it needs** — in Auth0, granting the Machine to Machine Application access to that API. Needing one more is one more grant to the same client, never a new client.
+- **The client is named after the application**, with the name [Application Type Names](application-type-names.md) gives it — `alexandria-web-application` — never after a part, a use or a counterpart, such as `alexandria-events` or `alexandria-to-identity`. When environments share one credential provider, the environment's qualifier is appended after the name, as that standard's rule 3 does: `alexandria-web-application-staging`.
+
+One identity per application is what makes a credential mean something: a token names who is calling, a refused, rotated or revoked credential names the one application it affects, and what each application may reach is read from its grants in one place, not reassembled from a client per use.
+
 ## Detection
 
 Signs that a collaboration breaks this standard:
@@ -171,7 +180,9 @@ Signs that a collaboration breaks this standard:
 - a type changed in place in a way that removes, renames or narrows a field;
 - a schema declared by hand in a subscriber;
 - a retry loop that gives up and moves on, or a way to skip an event;
-- an event type, a subscription or a publisher's allow-list nobody documents.
+- an event type, a subscription or a publisher's allow-list nobody documents;
+- two machine-to-machine clients for the same application in one environment — one per kind of exchange, per counterpart or per use — a client named after anything but its application, or an application that authenticates as another;
+- an application that offers operations to other applications under more than one protected resource, or audience.
 
 ## Why This Rule Exists
 
@@ -198,6 +209,7 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 - Does a projection keep every filter the reads it replaced had?
 - Are transient and permanent failures told apart, is no event ever skipped, does a stopped queue report and alert, and does every alert resolve itself?
 - Does each application document what it publishes and what it subscribes to?
+- Does each application that collaborates have exactly one machine-to-machine client, named after it and used for every exchange — queries, commands and events — and, when others call it, exactly one protected resource? Is what it may call expressed as grants to that one client?
 
 ## Report the Outcome
 
@@ -207,4 +219,5 @@ When finishing the work, state:
 - for each event type: its publisher, its version, whether the change to it is additive or a new version, and which step of expand and contract it is;
 - for each subscription: its publisher and types, and whether it projects, reacts or both; for a projection, how the initial copy is taken and how repeats and versions are handled; for a reaction, why it is a reaction and not a command, that it starts from its subscription or which history it takes and why, how a repeat is kept from repeating its effect, and what it does with a fact that arrives late;
 - which failures are transient and which permanent, what reports and what alerts;
-- where the application documents what it publishes and subscribes to, and that it was updated.
+- where the application documents what it publishes and subscribes to, and that it was updated;
+- for each application the change makes call another, or be called by one: its one machine-to-machine client, its one protected resource when others call it, and the grants the change adds or removes.
