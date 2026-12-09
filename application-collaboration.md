@@ -47,7 +47,7 @@ Every piece of data has one owner: the application whose business logic decides 
 **A command is a direct call from the sender to an entry point the receiver exposes**, never an event, and it does not go through the event library. The receiver chooses its form by how long fulfilling it takes:
 
 - **synchronous**: the call answers with the result, or with the refusal and its reason;
-- **asynchronous**: the call answers that the command was accepted, with an identifier, and the result comes later through the mechanism the receiver offers for asynchronous requests — a status the sender asks for with that identifier, or a callback to the sender. A callback is retried by the receiver until the sender acknowledges it, and the sender treats a repeat of it as the same result, by that identifier.
+- **asynchronous**: the call answers that the command was accepted, with an identifier, and the sender learns the result only by asking for it: the receiver exposes the command's status, which the sender reads with that identifier. The receiver never pushes the result to the sender — no callback, no webhook, no other way.
 
 **The result of a command always comes from the receiver through the command's own channel, never through events.** The receiver may also publish an event about what changed in its domain while carrying the command out, because it decides to: that event is a fact of its own, complementary to the result and independent of it. It is not the command's result, and the sender does not depend on it to learn how its order ended.
 
@@ -160,7 +160,7 @@ Signs that a collaboration breaks this standard:
 - an event that carries only what changed, or no aggregate version;
 - a projection's handler that overwrites without comparing versions, a reaction whose effect happens again when the same event arrives twice, or any handler that does something different for a repeat;
 - a command in disguise: a type that asks for something, such as `enrol.student.v1`, an event published so that one subscriber does something the publisher needs or waits for, or any command sent through the event library;
-- a sender that waits for the result of its command by listening to the receiver's events;
+- a sender that waits for the result of its command by listening to the receiver's events, or a receiver that delivers the result of a command by a callback, a webhook or any other push to the sender;
 - a command whose sender has not listed every outcome — done, each refusal, nobody answers — or an asynchronous one accepted with no identifier to learn its result by;
 - a subscriber that keeps a copy only to tell which transition a generic change was, where the publisher could name the fact;
 - a subscription that only reacts and takes an initial copy nobody decided it needs; a reaction that acts on the states of an initial copy as if they had just happened, or on facts from before its subscription with nobody having decided it should;
@@ -182,7 +182,7 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 
 - For each exchange between two applications: is it an event, a query or a command? If it is a query, which of the three reasons applies?
 - Does anything change data another application owns other than a command to its owner?
-- Is every command a direct call to an entry point of the receiver, never an event? Does its result come through the command's own channel — the response, or the receiver's mechanism for asynchronous requests with the identifier it was accepted with — and never from the receiver's events? Does the sender list every outcome, and is a repeat idempotent or refused by name?
+- Is every command a direct call to an entry point of the receiver, never an event? Does its result come through the command's own channel — the response, or, when it is asynchronous, its status asked for with the identifier it was accepted with — and never from the receiver's events, a callback or a webhook? Does the sender list every outcome, and is a repeat idempotent or refused by name?
 - Does each event type have exactly one publisher, and does the publisher release its schemas?
 - Does the event carry the whole state, the aggregate version, its position and its trace, with its time in UTC and ISO 8601 with milliseconds?
 - Is every change to a type additive within its version, or a new version shipped by expand and contract?
