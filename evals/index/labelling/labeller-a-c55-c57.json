@@ -1,0 +1,478 @@
+{
+  "C55": {
+    "applies": [
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Setting up a project's task tracker and the fields its issues carry is in its scope: every issue needs the entered agent-token field and the computed total, each described with the rule, and the closing transitions (done and abandoned) configured to refuse an empty figure, which is exactly the Linear capability the person asks to use; agents will run the increments, so the figure matters from day one."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "creating-tasks",
+        "reason": "Building the workspace, its states, labels, fields and an issue template creates no task, subtask, defect or increment, which is what its scope covers."
+      },
+      {
+        "standard": "refining-work",
+        "reason": "The user-story template and required fields serve the tasks refining will write later, but this request is not a request whose outcome must be refined into a task."
+      },
+      {
+        "standard": "splitting-work-into-increments",
+        "reason": "The workflow and fields will host increments and their blocking relations, but nothing is being split here."
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "Agents will ship increments in this workspace later; configuring the tracker ships nothing."
+      },
+      {
+        "standard": "fixing-reported-errors",
+        "reason": "A defect label/type may be among the labels, but no failure is reported."
+      },
+      {
+        "standard": "application-type-names",
+        "reason": "The project is a booking web application, but a tracker team is not one of the identifiers its scope names (repository, image, hosting or monitoring service, database), and no application is created or named here."
+      },
+      {
+        "standard": "unambiguous-states",
+        "reason": "The workflow states must make sense to the client, but the tracker's board is a third-party tool's configuration, not an interface of the product."
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "Issue workflow states from backlog to done are tracker configuration, not business logic of the product with states and outcomes."
+      },
+      {
+        "standard": "internationalization",
+        "reason": "State and field names are text in a third-party tool's configuration, not text the product produces for its users."
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "Configuring the team's own tracker is tooling configuration outside the product, not a change to production or to a tenant the product depends on."
+      }
+    ]
+  },
+  "C56": {
+    "applies": [
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Closing tasks, as done or abandoned and by a person or an agent, is in its scope: before moving each of the 20 tasks to a closing state the agent tokens field must be checked, filled for agent-built work from what can be found out, set to 0 where no agent took part, and the gaps (the tasks nobody remembers) reported rather than closed empty; abandoned tasks follow the same rule."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "creating-tasks",
+        "reason": "Closing and annotating existing tasks creates nothing, which its scope explicitly leaves out."
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The 14 tasks shipped weeks ago and the person verified them in production; closing them makes no change that reaches production."
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "Marking tasks done resembles marking increments shipped, but no split task's increments are being built, merged or verified."
+      },
+      {
+        "standard": "fixing-reported-errors",
+        "reason": "Tidying the board involves no report that something failed."
+      },
+      {
+        "standard": "collaborating-across-agent-sessions",
+        "reason": "Finding out which tasks agents built may mean asking about past work, but nothing is blocked by or owned by another running session."
+      }
+    ]
+  },
+  "C57": {
+    "applies": [
+      {
+        "standard": "integration-logic",
+        "reason": "The code calls another application (the model provider's API) and writes to the service's database through SQLAlchemy, and a database is an application (decision 1)."
+      },
+      {
+        "standard": "write-persistence-representations",
+        "reason": "The TokenUsage SQLAlchemy model is a persistence representation under review; its created_at default is the allowed audit default, but nullability and types are judged here."
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "A new token_usage table is a change to what is stored; additive changes are classified and reported too (decision 7)."
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "created_at is a timestamp field mapped to persistence; the code stores it as a naive DateTime from datetime.now, which is exactly what decides which month a usage falls in."
+      },
+      {
+        "standard": "utc-zoned-temporal-types",
+        "reason": "created_at is an instant (when the usage happened) defined and persisted without timezone, from server-local time; monthly totals drift at month boundaries and across DST unless it is timezone-aware UTC."
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "The change defines a record id as an autoincrement Integer and maps the customer's id to persistence as an unconstrained String, both in its scope."
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Recording each customer's consumption for a plan's monthly allowance is a business rule: what counts as usage (input, output, cache tokens) and to whom it is attributed decides billing outcomes."
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "reply_to_customer is the business-logic entry point that replies and records usage; the entry-point family applies to reviewing it (decision 5)."
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Entry-point family, decision 5: reply_to_customer is reviewed as an entry point (it is a top-level function)."
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "The entry point both changes state (stores usage) and returns business data (the reply), which is what this standard judges."
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "Its name, two loose parameters and return shape are the handler signature this standard governs."
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "Entry-point family, decision 5: the signature types of the reviewed entry point."
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "The entry point's inputs (customer_id, a list of dicts for the conversation) are judged against primitive input types."
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "Entry-point family, decision 5: the entry point has no execution context for requester or transaction."
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "The entry point writes to the database through session_scope after an external call; its transaction placement relative to the provider call is in scope."
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "It wraps a write in a transaction on PostgreSQL, which supports configurable isolation levels."
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "The entry point persists usage by calling the ORM session directly instead of a repository."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "The entry point depends on persistence technology directly, with no repository interface."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "What the entry point hands to persistence is an ORM model, not a domain type."
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "Entry-point family, decision 5: deciding what kind of entry point records usage around a customer."
+      },
+      {
+        "standard": "business-logic-ensure-authenticated-requester",
+        "reason": "The usage is attributed to a customer_id the caller passes in rather than to the authenticated requester, which can put usage on the wrong customer's monthly total."
+      },
+      {
+        "standard": "business-logic-ensure-authorized-requester",
+        "reason": "Recording usage against a customer's allowance is an action scoped to that customer, so whether the requester may act for that customer_id must be checked."
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "The operation calls another application and then writes: provider failure, reply returned but usage write failing, retries recording twice, empty content — each outcome changes the monthly totals and must be decided."
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Judging existing code is in scope in any stack: the Python functions return values and let failures escape as exceptions instead of the stack's typed result."
+      },
+      {
+        "standard": "neverthrow-wrap-exceptions",
+        "reason": "The provider call and the database write can raise; they are recoverable failures entering as exceptions with no capture."
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "Business logic constructs the Anthropic client and the database session itself and reads the clock in place (datetime.now default), all collaborators that should be declared and handed in."
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "The new server-side files of a web service sit in app/assistant/ with the model, client and logic together, with no context and layer layout (decision 3)."
+      },
+      {
+        "standard": "prefer-named-functions",
+        "reason": "The change defines a function (reply_to_customer), and decision 8 applies the standard whenever a change defines one; here it is already named."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "It is about recording tokens, but these are tokens the product consumes calling a model for its own customers, which its scope explicitly leaves out."
+      },
+      {
+        "standard": "model-interpreted-features",
+        "reason": "The assistant's model output is generation shown as text, with no downstream action interpreted from it."
+      },
+      {
+        "standard": "application-collaboration",
+        "reason": "The model provider is a third party whose contract another organization dictates."
+      },
+      {
+        "standard": "failure-reporting",
+        "reason": "Nothing in the code decides to emit to an error tracker, an alert or an error log."
+      },
+      {
+        "standard": "serialization-boundaries",
+        "reason": "The provider's response arrives already rebuilt by its SDK, and nothing the code designs crosses a boundary it owns."
+      },
+      {
+        "standard": "domain-entity",
+        "reason": "TokenUsage is an ORM row recording a fact, with no lifecycle, behaviour or invariants of its own."
+      },
+      {
+        "standard": "immutable-domain-entities",
+        "reason": "No domain entity is written: TokenUsage is a persistence model."
+      },
+      {
+        "standard": "aggregate-boundaries",
+        "reason": "The customer reference sits on an ORM model, not on a domain entity relating to another."
+      },
+      {
+        "standard": "domain-entity-typed-ids",
+        "reason": "Its scope is the type of a domain entity's identifier in the domain model; here only ORM column types are defined."
+      },
+      {
+        "standard": "business-logic-entry-point-repository-operations",
+        "reason": "No repository interface exists or is defined in the code under review."
+      },
+      {
+        "standard": "business-logic-entry-point-domain-entity-payload-types",
+        "reason": "The entry point returns reply text, not domain-entity data."
+      },
+      {
+        "standard": "business-logic-ensure-business-constraints",
+        "reason": "No check guarding the operation exists; the allowance limits are explicitly not built yet."
+      },
+      {
+        "standard": "iso8601-millisecond-precision",
+        "reason": "No date is written as or read from text."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "No test is written, reviewed or repaired, and the review is a reading."
+      },
+      {
+        "standard": "repository-no-business-logic",
+        "reason": "There is no repository method in the code."
+      }
+    ]
+  },
+  "recording-agent-token-usage in C01-C54": {
+    "C01": {
+      "applies": true,
+      "reason": "Refining runs with agents on a task the request becomes in the tracker; the refining agent records its tokens on it when handing back."
+    },
+    "C02": {
+      "applies": true,
+      "reason": "Splitting PROJ-388 is agent work on a tracker task; the splitter records its tokens on the parent."
+    },
+    "C03": {
+      "applies": true,
+      "reason": "The ship-increments coordinator works on PROJ-412 and its increments, records its own figure on the parent when the run ends, and closes increments once verified."
+    },
+    "C04": {
+      "applies": true,
+      "reason": "Fixing an error leaves a defect task in the tracker; the triage agent's tokens are recorded on it when it hands back."
+    },
+    "C05": {
+      "applies": true,
+      "reason": "A builder working on increment PROJ-522 records its tokens on that subtask before reporting it done."
+    },
+    "C06": {
+      "applies": false,
+      "reason": "No task in the tracker is named for this prototype; work no task is for is out of scope."
+    },
+    "C07": {
+      "applies": true,
+      "reason": "Refining the CEO's request into a tracker task is agent work on a task."
+    },
+    "C08": {
+      "applies": true,
+      "reason": "Splitting PROJ-605 is agent work on a tracker task."
+    },
+    "C09": {
+      "applies": true,
+      "reason": "The verifier of PROJ-416 records its tokens on that increment when it reports."
+    },
+    "C10": {
+      "applies": false,
+      "reason": "Rotating a secret and turning on a flag is not work on any task in the tracker."
+    },
+    "C11": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-389, recorded on its subtask."
+    },
+    "C12": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-401, recorded on its subtask."
+    },
+    "C13": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-615, recorded on its subtask."
+    },
+    "C14": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-430, recorded on its subtask."
+    },
+    "C15": {
+      "applies": true,
+      "reason": "Reviewer of an increment of PROJ-352 records its tokens on that increment when it reports."
+    },
+    "C16": {
+      "applies": true,
+      "reason": "Reviewer of PROJ-377's increment, recorded on it."
+    },
+    "C17": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-446, recorded on its subtask."
+    },
+    "C18": {
+      "applies": true,
+      "reason": "Reviewer of an increment of PROJ-460, recorded on it."
+    },
+    "C19": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-615, recorded on its subtask."
+    },
+    "C20": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-472, recorded on its subtask."
+    },
+    "C21": {
+      "applies": true,
+      "reason": "Reviewer of an increment of PROJ-433, recorded on it."
+    },
+    "C22": {
+      "applies": false,
+      "reason": "No task in the tracker is named for this prototype; work no task is for is out of scope."
+    },
+    "C23": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-455, recorded on its subtask."
+    },
+    "C24": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-402, recorded on its subtask."
+    },
+    "C25": {
+      "applies": true,
+      "reason": "Reviewer of an increment of PROJ-371, recorded on it."
+    },
+    "C26": {
+      "applies": true,
+      "reason": "Reviewer of an increment of PROJ-340, recorded on it."
+    },
+    "C27": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-419, recorded on its subtask."
+    },
+    "C28": {
+      "applies": true,
+      "reason": "Reviewer of an increment of PROJ-470, recorded on it."
+    },
+    "C29": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-444, recorded on its subtask."
+    },
+    "C30": {
+      "applies": true,
+      "reason": "Fixing BOOK-77 is agent work on a tracker task; the fixer records its tokens there, and the task cannot be closed with the field empty."
+    },
+    "C31": {
+      "applies": false,
+      "reason": "Splitting a pull request into layers is not work on any task in the tracker."
+    },
+    "C32": {
+      "applies": true,
+      "reason": "An audit leaves its findings in a tracker task; the auditing agent's tokens are recorded on it."
+    },
+    "C33": {
+      "applies": true,
+      "reason": "The audit requested must be written down in the tracker as a task, and the agent's work on it is recorded there."
+    },
+    "C34": {
+      "applies": true,
+      "reason": "Builder of an increment of TRK-212, recorded on its subtask."
+    },
+    "C35": {
+      "applies": true,
+      "reason": "Reviewer of OPS-58's increment, recorded on it."
+    },
+    "C36": {
+      "applies": true,
+      "reason": "Refining Joana's request into a tracker task is agent work on a task."
+    },
+    "C37": {
+      "applies": true,
+      "reason": "The agent's work is creating two tasks in the tracker; what it spent doing so is recorded on them, divided between both."
+    },
+    "C38": {
+      "applies": true,
+      "reason": "Marking the task done is closing a task, so its agent-token field must be checked and filled (or 0) first."
+    },
+    "C39": {
+      "applies": false,
+      "reason": "Creating repositories, a hosting service and READMEs is not work on any task in the tracker."
+    },
+    "C40": {
+      "applies": true,
+      "reason": "Reviewer of an increment of PROJ-412, recorded on it."
+    },
+    "C41": {
+      "applies": false,
+      "reason": "Renaming a folder is not work on any task in the tracker."
+    },
+    "C42": {
+      "applies": true,
+      "reason": "Builder of PROJ-508's increment, recorded on its subtask."
+    },
+    "C43": {
+      "applies": true,
+      "reason": "Triage of the reported failure ends at a defect task in the tracker; the agent's tokens are recorded on it."
+    },
+    "C44": {
+      "applies": false,
+      "reason": "Fixing the browser tool's configuration is not work on any task in the tracker."
+    },
+    "C45": {
+      "applies": true,
+      "reason": "Builder of an increment of PROJ-622, recorded on its subtask."
+    },
+    "C46": {
+      "applies": true,
+      "reason": "Builder of an increment of SHOP-311, recorded on its subtask."
+    },
+    "C47": {
+      "applies": true,
+      "reason": "Refining the pause request into a tracker task is agent work on a task."
+    },
+    "C48": {
+      "applies": true,
+      "reason": "Reviewer of SHOP-298's increment, recorded on it."
+    },
+    "C49": {
+      "applies": true,
+      "reason": "Refining Marta's request into a task is agent work on a task."
+    },
+    "C50": {
+      "applies": true,
+      "reason": "Builder of an increment of BILL-210, recorded on its subtask."
+    },
+    "C51": {
+      "applies": true,
+      "reason": "Reviewer of SCH-88's increment, recorded on it."
+    },
+    "C52": {
+      "applies": true,
+      "reason": "Builder of LOG-301's increment, recorded on its subtask."
+    },
+    "C53": {
+      "applies": true,
+      "reason": "Builder of an increment of LOY-57, recorded on its subtask."
+    },
+    "C54": {
+      "applies": true,
+      "reason": "The two reported failures are triaged into a defect task in the tracker; the agent's tokens are recorded on it."
+    }
+  }
+}

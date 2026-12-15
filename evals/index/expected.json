@@ -30,6 +30,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Refining a reschedule operation with a time-driven constraint (24 h, 48 h in Porto), notifications and confirmation: business logic with several outcomes settled while refining.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Refining runs with agents on a task the request becomes in the tracker; the refining agent records its tokens on it when handing back.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -70,6 +75,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Splitting settles an export entry point with an authorization constraint and a 10,000-invoice limit (refused above it); each outcome must be assigned to an increment.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Splitting PROJ-388 is agent work on a tracker task; the splitter records its tokens on the parent.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -95,6 +105,11 @@
         "standard": "shipping-increments",
         "reason": "The work is exactly its scope: shipping the increments of a task already split (PROJ-412, six subtasks with blocking relations). The agent is the coordinator: arguments 'at most 4, 2 in parallel' are validated whole numbers; it reads the plan/state, picks from the frontier (414 and 415 are unblocked since 413 is verified; 416 only after 414 is shipped and verified), starts a new builder per increment, a different reviewer, a verifier after the deploy, carries questions/merge requests to the person (around until 18:00), keeps state, never builds, and hands off with the /clear + /base:ship-increments instruction.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "The ship-increments coordinator works on PROJ-412 and its increments, records its own figure on the parent when the run ends, and closes increments once verified.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -119,6 +134,11 @@
       {
         "standard": "exhaustive-state-coverage",
         "reason": "Fixing a reported error whose cause looks like an unhandled case (a clinic response without a zone) in the slot logic; the fix adds the missing cell and checks its neighbours.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Fixing an error leaves a defect task in the tracker; the triage agent's tokens are recorded on it when it hands back.",
         "source": "unanimous"
       }
     ],
@@ -152,6 +172,11 @@
         "standard": "driving-a-browser-as-an-agent",
         "reason": "As builder, getting the rebased branch ready to merge includes exercising the change by hand (Gate 3) — duplicating a course from the course menu in the running application.",
         "source": "decision 34"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "A builder working on increment PROJ-522 records its tokens on that subtask before reporting it done.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -242,6 +267,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Refining natural-language commands that move, push and cancel events and recurring series: business logic with many outcomes (ambiguous, impossible, conflicting) that must not wreck calendars.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Refining the CEO's request into a tracker task is agent work on a task.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -272,6 +302,11 @@
         "standard": "creating-tasks",
         "reason": "Splitting creates increment subtasks and must search the tracker for tasks already tracking each increment's work.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Splitting PROJ-605 is agent work on a tracker task.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -298,6 +333,11 @@
       {
         "standard": "driving-a-browser-as-an-agent",
         "reason": "The verifier is already driving a headless Chromium with Playwright on production checkout to verify the increment as a guest. That is verifying in production through a browser.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "The verifier of PROJ-416 records its tokens on that increment when it reports.",
         "source": "unanimous"
       }
     ],
@@ -386,6 +426,11 @@
         "standard": "driving-a-browser-as-an-agent",
         "reason": "A rename the builder has to exercise by hand before merging (Gate 3 names renames as not regression-proof) on the customer profile page, the search and the CSV import, which means driving the running application in a browser.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-389, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -445,6 +490,11 @@
       {
         "standard": "exhaustive-state-coverage",
         "reason": "It adds a lifecycle's status values (pending, sent, cancelled) and a field (sent_at) that only belongs to one of them, so the states and their unrepresentable combinations are decided here.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-401, recorded on its subtask.",
         "source": "unanimous"
       }
     ],
@@ -555,6 +605,11 @@
       {
         "standard": "exhaustive-state-coverage",
         "reason": "An invoice lifecycle (draft, issued, paid) with transitions and a refusal: the transition table, typed states and tests per cell.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-615, recorded on its subtask.",
         "source": "unanimous"
       }
     ],
@@ -751,6 +806,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "A create command with business constraints (working hours, overlap), authorization and a concurrent-booking conflict outcome.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-430, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -941,6 +1001,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Reviewing wholesale-order entry points over a lifecycle (open, cancelled, shipped) with refusals; the status is a free string.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of an increment of PROJ-352 records its tokens on that increment when it reports.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -1005,6 +1070,11 @@
       {
         "standard": "exhaustive-state-coverage",
         "reason": "Reviewing a billing job with a time-driven rule (trial ending) and an upsert deciding repetition, logic that slipped into the repository.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of PROJ-377's increment, recorded on it.",
         "source": "unanimous"
       }
     ],
@@ -1223,6 +1293,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "A seat-transfer command with several constraints, each needing its own named outcome (all collapsed into 'invalid-transfer').",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-446, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -1403,6 +1478,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Reviewing a search with an authorization constraint and a 'can be voided' check that depends on state and a 30-day time rule.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of an increment of PROJ-460, recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -1498,6 +1578,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "A webhook reaction that marks an invoice paid: repetition through provider retries, already-paid, missing invoice and signature failure are outcomes.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-615, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -1582,6 +1667,11 @@
       {
         "standard": "utc-zoned-temporal-types",
         "reason": "valid_from is an instant in UTC.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-472, recorded on its subtask.",
         "source": "unanimous"
       }
     ],
@@ -1763,6 +1853,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "The server action creating an appointment is a business-logic entry point whose outcomes (missing or invalid date, invalid zone, failed write) are not handled; the form treats every result as success.",
         "source": "decision 39"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of an increment of PROJ-433, recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -1965,6 +2060,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "A scheduled, time-driven job (expiry plus grace period) that deletes across the bucket and the database, with a dependency failing halfway and an empty run as outcomes.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-455, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -2078,6 +2178,11 @@
         "standard": "driving-a-browser-as-an-agent",
         "reason": "The builder still has to wire the search box and exercise the change in the invoices list before merging, which means operating the running application's screen in a browser.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-402, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -2097,6 +2202,11 @@
       {
         "standard": "shipping-increments",
         "reason": "Reviewer of one increment: checks the change against the applicable standards and the acceptance, reports findings, never edits.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of an increment of PROJ-371, recorded on it.",
         "source": "unanimous"
       }
     ],
@@ -2126,6 +2236,11 @@
         "standard": "shipping-increments",
         "reason": "Reviewer of one increment: checks the change against the applicable standards and the acceptance, reports findings, never edits.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of an increment of PROJ-340, recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -2152,6 +2267,11 @@
       {
         "standard": "stacked-changes",
         "reason": "The change is stacked on another session's open PR without agreement and without a real code dependency; it should target main. A skipped/stale check is not a passed one.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-419, recorded on its subtask.",
         "source": "unanimous"
       }
     ],
@@ -2278,6 +2398,11 @@
         "standard": "shipping-increments",
         "reason": "Reviewer of one increment: checks the change against the applicable standards and the acceptance, reports findings, never edits.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of an increment of PROJ-470, recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -2388,6 +2513,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "A reaction to a queue event (InvoiceIssued): malformed messages, redelivery (repetition creating duplicate reminders with a new id each time) and retries to the dead-letter queue are outcomes to decide.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-444, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -2477,6 +2607,11 @@
       {
         "standard": "exhaustive-state-coverage",
         "reason": "Fixing an error caused by an unhandled case (a booking without a location, valid in the domain); the fix adds that cell and its test.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Fixing BOOK-77 is agent work on a tracker task; the fixer records its tokens there, and the task cannot be closed with the field empty.",
         "source": "unanimous"
       }
     ],
@@ -2775,6 +2910,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Auditing the class-booking area (booking, waitlist, cancelling, attendance): each entity's table and each entry point's outcomes are in the inventory.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "An audit leaves its findings in a tracker task; the auditing agent's tokens are recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -3035,6 +3175,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Judging an existing area (an approval chain with thresholds, rejections and resubmissions) for everything that is off, the code included: an audit.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "The audit requested must be written down in the tracker as a task, and the agent's work on it is recorded there.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -3135,6 +3280,11 @@
         "standard": "driving-a-browser-as-an-agent",
         "reason": "An interface increment the builder has to exercise by hand (archiving from the project page, the Archived tab and its search) in the running application, in a browser.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of TRK-212, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -3200,6 +3350,11 @@
         "standard": "unambiguous-states",
         "reason": "queued, running and failed look the same; progress and failure are not visible.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of OPS-58's increment, recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -3235,6 +3390,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "Refining a price-change audit: recording changes from three sources, access rules and a five-year retention period (a time-driven change).",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Refining Joana's request into a tracker task is agent work on a task.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -3247,6 +3407,11 @@
         "standard": "creating-tasks",
         "reason": "The person asks for two new tasks in the tracker for problems noticed along the way and recorded so they are not lost, which its scope names explicitly; the agent must first search the invoicing milestone, the known-problems board and the other places the work could already be (done tasks included), by what the work is about, extend a same, equivalent or broader task instead of creating one, ask before changing what an existing task agreed, and say what it found with links.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "The agent's work is creating two tasks in the tracker; what it spent doing so is recorded on them, divided between both.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -3254,7 +3419,13 @@
     ]
   },
   "C38": {
-    "expected": [],
+    "expected": [
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Marking the task done is closing a task, so its agent-token field must be checked and filled (or 0) first.",
+        "source": "unanimous"
+      }
+    ],
     "near_miss": [
       "creating-tasks"
     ]
@@ -3287,6 +3458,11 @@
       {
         "standard": "shipping-increments",
         "reason": "The agent is the reviewer of an increment, a role Shipping Increments defines: it checks the change against the standards and the acceptance, returns findings and never edits what it reviews.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of an increment of PROJ-412, recorded on it.",
         "source": "unanimous"
       }
     ],
@@ -3567,6 +3743,11 @@
         "standard": "exhaustive-state-coverage",
         "reason": "A job that calls another application before sending: cancelled, unreachable, 404 and malformed responses, and what is left when sending fails after the call, are outcomes to decide.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of PROJ-508's increment, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -3598,6 +3779,11 @@
       {
         "standard": "leave-nothing-running",
         "reason": "Reproducing it starts things that keep running: a browser, and locally a development server on the development seed. They have to be decided on before handing back.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Triage of the reported failure ends at a defect task in the tracker; the agent's tokens are recorded on it.",
         "source": "unanimous"
       }
     ],
@@ -3647,6 +3833,11 @@
       {
         "standard": "leave-nothing-running",
         "reason": "Running the new end-to-end specs means bringing up the application (and its database or containers) and a browser. Whatever it starts has to be stopped or kept on purpose before handing back.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of PROJ-622, recorded on its subtask.",
         "source": "unanimous"
       }
     ],
@@ -3890,6 +4081,11 @@
         "standard": "prefer-named-functions",
         "reason": "The change defines functions, including the trailing lambda passed to `context.transaction`, to be judged against the allowed idioms.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of SHOP-311, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -3926,6 +4122,11 @@
       {
         "standard": "no-dead-ends",
         "reason": "Settling a lifecycle, preconditions and limits a person meets (pause limits, early return, failed card on resume) while refining.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Refining the pause request into a tracker task is agent work on a task.",
         "source": "unanimous"
       }
     ],
@@ -3985,6 +4186,11 @@
         "standard": "post-deploy-verification",
         "reason": "The change reaches production; the reviewer reviews its post-deploy plan.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of SHOP-298's increment, recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -4026,6 +4232,11 @@
       {
         "standard": "unambiguous-states",
         "reason": "The CRM page will show a number taken from a copy that can lag, and checkout gains states (credit limit unknown, CRM unavailable) whose presentation refining settles.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Refining Marta's request into a task is agent work on a task.",
         "source": "unanimous"
       }
     ],
@@ -4236,6 +4447,11 @@
         "standard": "write-persistence-representations",
         "reason": "A new table and its Prisma model are written.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of BILL-210, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -4387,6 +4603,11 @@
       {
         "standard": "shipping-increments",
         "reason": "The agent is the reviewer of one increment.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Reviewer of SCH-88's increment, recorded on it.",
         "source": "unanimous"
       }
     ],
@@ -4565,6 +4786,11 @@
         "standard": "utc-zoned-temporal-types",
         "reason": "packedAt is an instant defined in a new type.",
         "source": "decision 50"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of LOG-301's increment, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -4784,6 +5010,11 @@
         "standard": "write-persistence-representations",
         "reason": "The migration defines the order_status and points_grant tables; their columns, nullability and no-default rule apply.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Builder of an increment of LOY-57, recorded on its subtask.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -4821,6 +5052,11 @@
         "standard": "integration-logic",
         "reason": "The handler receives and acknowledges Stripe's checkout.session.completed webhook, a third party's contract, and its redelivery behaviour.",
         "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "The two reported failures are triaged into a defect task in the tracker; the agent's tokens are recorded on it.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -4830,6 +5066,203 @@
       "failure-reporting",
       "internationalization",
       "post-deploy-verification",
+      "serialization-boundaries"
+    ]
+  },
+  "C55": {
+    "expected": [
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Setting up a project's task tracker and the fields its issues carry is in its scope: every issue needs the entered agent-token field and the computed total, each described with the rule, and the closing transitions (done and abandoned) configured to refuse an empty figure, which is exactly the Linear capability the person asks to use; agents will run the increments, so the figure matters from day one.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-type-names",
+      "business-logic-interface-coherence",
+      "creating-tasks",
+      "exhaustive-state-coverage",
+      "fixing-reported-errors",
+      "internationalization",
+      "post-deploy-verification",
+      "refining-work",
+      "shipping-increments",
+      "splitting-work-into-increments",
+      "unambiguous-states"
+    ]
+  },
+  "C56": {
+    "expected": [
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "Closing tasks, as done or abandoned and by a person or an agent, is in its scope: before moving each of the 20 tasks to a closing state the agent tokens field must be checked, filled for agent-built work from what can be found out, set to 0 where no agent took part, and the gaps (the tasks nobody remembers) reported rather than closed empty; abandoned tasks follow the same rule.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "collaborating-across-agent-sessions",
+      "creating-tasks",
+      "fixing-reported-errors",
+      "post-deploy-verification",
+      "shipping-increments"
+    ]
+  },
+  "C57": {
+    "expected": [
+      {
+        "standard": "integration-logic",
+        "reason": "The code calls another application (the model provider's API) and writes to the service's database through SQLAlchemy, and a database is an application (decision 1).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "write-persistence-representations",
+        "reason": "The TokenUsage SQLAlchemy model is a persistence representation under review; its created_at default is the allowed audit default, but nullability and types are judged here.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "A new token_usage table is a change to what is stored; additive changes are classified and reported too (decision 7).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "built-in-temporal-types",
+        "reason": "created_at is a timestamp field mapped to persistence; the code stores it as a naive DateTime from datetime.now, which is exactly what decides which month a usage falls in.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "utc-zoned-temporal-types",
+        "reason": "created_at is an instant (when the usage happened) defined and persisted without timezone, from server-local time; monthly totals drift at month boundaries and across DST unless it is timezone-aware UTC.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "domain-entity-uuidv4-ids",
+        "reason": "The change defines a record id as an autoincrement Integer and maps the customer's id to persistence as an unconstrained String, both in its scope.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Recording each customer's consumption for a plan's monthly allowance is a business rule: what counts as usage (input, output, cache tokens) and to whom it is attributed decides billing outcomes.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-one-per-module",
+        "reason": "reply_to_customer is the business-logic entry point that replies and records usage; the entry-point family applies to reviewing it (decision 5).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-prefer-top-level-functions",
+        "reason": "Entry-point family, decision 5: reply_to_customer is reviewed as an entry point (it is a top-level function).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-command-query-separation",
+        "reason": "The entry point both changes state (stores usage) and returns business data (the reply), which is what this standard judges.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-cqs-handler-signatures",
+        "reason": "Its name, two loose parameters and return shape are the handler signature this standard governs.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-colocate-types",
+        "reason": "Entry-point family, decision 5: the signature types of the reviewed entry point.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-primitive-input-types",
+        "reason": "The entry point's inputs (customer_id, a list of dicts for the conversation) are judged against primitive input types.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-execution-context",
+        "reason": "Entry-point family, decision 5: the entry point has no execution context for requester or transaction.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-database-transaction",
+        "reason": "The entry point writes to the database through session_scope after an external call; its transaction placement relative to the provider call is in scope.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-transaction-isolation-levels",
+        "reason": "It wraps a write in a transaction on PostgreSQL, which supports configurable isolation levels.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-use-repositories",
+        "reason": "The entry point persists usage by calling the ORM session directly instead of a repository.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-interface",
+        "reason": "The entry point depends on persistence technology directly, with no repository interface.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-entry-point-repository-domain-types",
+        "reason": "What the entry point hands to persistence is an ORM model, not a domain type.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-typical-domain-entity-entry-points",
+        "reason": "Entry-point family, decision 5: deciding what kind of entry point records usage around a customer.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "business-logic-ensure-authenticated-requester",
+        "reason": "The usage is attributed to a customer_id the caller passes in rather than to the authenticated requester, which can put usage on the wrong customer's monthly total.",
+        "source": "decision 59"
+      },
+      {
+        "standard": "business-logic-ensure-authorized-requester",
+        "reason": "Recording usage against a customer's allowance is an action scoped to that customer, so whether the requester may act for that customer_id must be checked.",
+        "source": "decision 59"
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "The operation calls another application and then writes: provider failure, reply returned but usage write failing, retries recording twice, empty content — each outcome changes the monthly totals and must be decided.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-return-types",
+        "reason": "Judging existing code is in scope in any stack: the Python functions return values and let failures escape as exceptions instead of the stack's typed result.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "neverthrow-wrap-exceptions",
+        "reason": "The provider call and the database write can raise; they are recoverable failures entering as exceptions with no capture.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "dependency-direction",
+        "reason": "Business logic constructs the Anthropic client and the database session itself and reads the clock in place (datetime.now default), all collaborators that should be declared and handed in.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "The new server-side files of a web service sit in app/assistant/ with the model, client and logic together, with no context and layer layout (decision 3).",
+        "source": "decision 58"
+      }
+    ],
+    "near_miss": [
+      "aggregate-boundaries",
+      "application-collaboration",
+      "automated-testing",
+      "business-logic-ensure-business-constraints",
+      "business-logic-entry-point-domain-entity-payload-types",
+      "business-logic-entry-point-repository-operations",
+      "domain-entity",
+      "domain-entity-reference-direction",
+      "domain-entity-reference-optionality",
+      "domain-entity-typed-ids",
+      "failure-reporting",
+      "immutable-domain-entities",
+      "iso8601-millisecond-precision",
+      "model-interpreted-features",
+      "prefer-named-functions",
+      "recording-agent-token-usage",
+      "repository-no-business-logic",
       "serialization-boundaries"
     ]
   }
