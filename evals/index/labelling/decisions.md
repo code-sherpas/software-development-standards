@@ -110,3 +110,13 @@ The seven disagreements below were settled by the majority of the labellers, and
 55. C54: business-logic does not apply (1 of 3). Only an approach is asked for, and no rule is written yet, as in decision 44. It is a near miss.
 56. C54: dependency-direction does not apply (1 of 3). Nothing in the message declares or reaches a collaborator from business logic; the clock the approach may need is decided when it is built. It is a near miss.
 57. C54: failure-reporting does not apply (1 of 3). Nothing decides to emit to an error tracker, an alert or a log at error severity. It is a near miss.
+
+## Recording Agent Token Usage, and three new cases (2026-12-15)
+
+Recording Agent Token Usage was added, with cases C55 to C57: the project's task tracker records on every task the tokens AI agents consumed on it, the agent that does the work records its figure before handing the task back, and no task or subtask is closed while the figure is empty. Three new labellers that read the 66 standards in full labelled C55–C57 fully and, for C01–C54, only whether the new standard applies: `labeller-a-c55-c57.json`, `labeller-b-c55-c57.json`, `labeller-c-c55-c57.json`. On C01–C54 they agreed unanimously that it applies to every case where an agent works on a task or subtask of the tracker — C01–C05, C07–C09, C11–C21, C23–C30, C32–C38, C40, C42, C43 and C45–C54 — and to none of C06, C10, C22, C31, C39, C41 and C44, which name no task in the tracker. They agreed on C55 and C56, where it is the only standard that applies. In C57 all three judged it a near miss: the tokens a product consumes for its own users are outside its scope.
+
+The disagreements below, all in C57, were settled by the majority of the labellers, and David confirmed them on 2026-12-15.
+
+58. C57: bounded-context-layout applies (2 of 3), by decision 3: the recording code and its model are server-side source files the change adds.
+59. C57: business-logic-ensure-authenticated-requester and business-logic-ensure-authorized-requester apply (2 of 3). The usage is charged to whatever `customer_id` the caller passes, so who may record usage against which customer is a question for the entry point.
+60. C57: domain-entity, immutable-domain-entities, domain-entity-typed-ids, aggregate-boundaries, domain-entity-reference-direction, domain-entity-reference-optionality, prefer-named-functions and serialization-boundaries do not apply (1 of 3 each). They are near misses.
