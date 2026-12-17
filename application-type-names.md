@@ -43,13 +43,13 @@ The last row is a family, not one type: a cross-platform technology joins it the
 
 ## The Rules
 
-1. **The name is `<product>-<type-slug>`, in lowercase kebab-case, product first.** `identity-web-service`, `video-editor-web-application`, `recruitment-platform-web-service`. Not `web-service-identity`, not `identityWebService`, not `identity-ws`.
+1. **The name is `<product>-<type-slug>`, in lowercase kebab-case, product first.** `platform-web-service`, `video-editor-web-application`, `recruitment-platform-web-service`. Not `web-service-platform`, not `platformWebService`, not `platform-ws`.
 
 2. **The type comes from what the application is, not from its technology or its framework — except for cross-platform applications.** A Next.js project that serves pages a person operates is a web application, even though it also has API routes. A Go binary that answers HTTP requests from other programs is a web service, whatever its framework calls it. `nextjs`, `react`, `node`, `go` and `api` are never part of the name. The one exception is rule 5.
 
-3. **One name, the same everywhere.** The repository, the image, the compose service, the hosting service and the monitoring project of an application carry the same name. What tells them apart is appended after it, never inserted into it or put in place of the type: `identity-web-service-local`, `identity-web-service-local-database`, `alexandria-web-application-staging`.
+3. **One name, the same everywhere.** The repository, the image, the compose service, the hosting service and the monitoring project of an application carry the same name. What tells them apart is appended after it, never inserted into it or put in place of the type: `platform-web-service-local`, `platform-web-service-local-database`, `alexandria-web-application-staging`.
 
-4. **The product name is the same for every application of the product.** `video-editor-web-application` and `video-editor-web-service`, never `video-editor-web-application` and `clipper-web-service`. An application that serves several products, such as identity or realtime notices, is a product of its own and is named by what it does, not after its first consumer.
+4. **The product name is the same for every application of the product.** `video-editor-web-application` and `video-editor-web-service`, never `video-editor-web-application` and `clipper-web-service`. An application that serves several products, such as `platform-web-service` or `realtime-notices-web-service`, is a product of its own and is named by what it does, not after its first consumer.
 
 5. **One codebase for several platforms is named after its technology; one platform takes its own type.** A React Native app for Android and iOS is a `react-native-application`; an Electron app for Windows and macOS is an `electron-application`. A Swift app for iOS only is an `ios-application`. Cross-platform apps are the ones rewritten whole in another technology, and while the rewrite is built both must run side by side, published and deployed under names that do not collide: `scheduler-react-native-application` keeps shipping while `scheduler-flutter-application` replaces it. When a product has both kinds, each carries its own type: `scheduler-react-native-application` and `scheduler-ios-application` for a widget only iOS has.
 
