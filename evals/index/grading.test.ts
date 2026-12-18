@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { indexChanges, type Corpus } from "./corpus.ts";
-import { grade, hookInstruction } from "./grading.ts";
+import { grade, hookInstruction, needsConfirmation } from "./grading.ts";
 
 // The test with the model costs some 900,000 tokens a run, so what decides
 // whether it runs, what it sends and how it judges an answer is tested here,
@@ -38,6 +38,28 @@ describe("an answer of the model", () => {
 
   it("misses with a single run whatever that run leaves out", () => {
     assert.deepEqual(grade(expected, [{ chosen: ["refunds"] }]).missed, ["invoices"]);
+  });
+
+  function runsChoosingInvoices(times: number, of: number) {
+    return Array.from({ length: of }, function run(_, index) {
+      return { chosen: index < times ? ["refunds", "invoices"] : ["refunds"] };
+    });
+  }
+
+  it("runs a case again before it blocks on a miss in most of its runs", () => {
+    assert.equal(needsConfirmation(grade(expected, runsChoosingInvoices(1, 3))), true);
+    assert.equal(needsConfirmation(grade(expected, runsChoosingInvoices(2, 3))), false);
+  });
+
+  it("does not run again a case that already blocks for a run with no answer", () => {
+    const runs = [{ chosen: ["refunds"] }, { chosen: ["refunds"] }, { chosen: [], error: "refusal" }];
+    assert.equal(needsConfirmation(grade(expected, runs)), false);
+  });
+
+  it("passes, on all 9 runs, a standard chosen in 5 of them, and blocks one chosen in 4", () => {
+    assert.deepEqual(grade(expected, runsChoosingInvoices(5, 9)).missed, []);
+    assert.deepEqual(grade(expected, runsChoosingInvoices(5, 9)).unstable, ["invoices"]);
+    assert.deepEqual(grade(expected, runsChoosingInvoices(4, 9)).missed, ["invoices"]);
   });
 });
 

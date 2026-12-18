@@ -14,10 +14,10 @@ export function hookInstruction(script: string, indexPath: string, base: string)
 }
 
 export type Grade = {
-  // Expected standards missed in most runs (2 or 3 of 3): a systematic miss
+  // Expected standards missed in most runs (2 or 3 of 3, 5 or more of 9): a systematic miss
   // of the index. These block.
   missed: string[];
-  // Expected standards missed in some runs but not most (1 of 3): reported
+  // Expected standards missed in some runs but not most (1 of 3, up to 4 of 9): reported
   // as unstable, for the index to be tuned, without blocking.
   unstable: string[];
   // Whether a run failed to answer at all (a refusal, an API error). It blocks:
@@ -32,6 +32,10 @@ export type Grade = {
 // most of the time. The misses the index really had were systematic (chosen
 // 0 or 1 times in 3); the ones left after tuning it moved from case to case
 // between runs. Decided by David, 2026-11-03.
+//
+// The same rule holds for any number of runs: a case that misses in most of
+// its first 3 runs is run again (see needsConfirmation) and graded on all of
+// them, so with 9 a standard has to be chosen in 5.
 export function grade(expected: ExpectedCase, runs: GradedRun[]): Grade {
   const wanted = expected.expected.map(function nameOf(item) {
     return item.standard;
@@ -57,4 +61,16 @@ export function grade(expected: ExpectedCase, runs: GradedRun[]): Grade {
     return !wanted.includes(name);
   });
   return { missed, unstable, errored: answered.length < runs.length, extra };
+}
+
+// Whether a case that blocked on its first runs is run again before it blocks.
+// Most of 3 cannot tell noise from a systematic miss: a standard the model
+// chooses 8 times in 10 is missed in most of 3 runs one time in 10, and the
+// corpus has dozens of such choices, so most queue runs failed on some case
+// the change did not touch. Running the case 6 more times and grading on all
+// 9 makes that 1 in 100, and a standard chosen 1 time in 3 still blocks 7
+// times in 10. A run with no answer is not confirmed: it already blocks.
+// Decided by David, 2026-12-18.
+export function needsConfirmation(result: Grade): boolean {
+  return result.missed.length > 0 && !result.errored;
 }

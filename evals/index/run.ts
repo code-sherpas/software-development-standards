@@ -2,7 +2,7 @@
 // index chooses, for each case, the standards it would read in full, and the
 // test fails when most runs of a case miss one the reference labels expect.
 //
-//   node evals/index/run.ts [--runs 3] [--concurrency 6] [--effort medium] [--cases C01,C14] [--out <dir>]
+//   node evals/index/run.ts [--runs 3] [--confirm-runs 6] [--concurrency 6] [--effort medium] [--cases C01,C14] [--out <dir>]
 //   node evals/index/run.ts --dry-run --cases C14   # prints what the agent receives; calls nothing
 //
 // Needs a credential the Anthropic SDK resolves: in CI, Workload Identity
@@ -20,6 +20,10 @@
 //
 // No fallback model: the test measures the model the agents run on. A refusal
 // counts as a failed run, never as an answer from another model.
+//
+// A case that misses an expected standard in most of its runs is run
+// --confirm-runs more times and graded on all of them (see needsConfirmation
+// in grading.ts): only a miss that holds blocks.
 
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -29,7 +33,7 @@ import { parseArgs } from "node:util";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { readCorpus } from "./corpus.ts";
-import { grade, hookInstruction, type GradedRun } from "./grading.ts";
+import { grade, hookInstruction, needsConfirmation, type GradedRun } from "./grading.ts";
 import { workingTree } from "./scope-changes.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -91,16 +95,16 @@ async function pool<T, R>(items: T[], size: number, work: (item: T) => Promise<R
   return results;
 }
 
-function report(results: CaseResult[], runsPerCase: number, usage: Record<string, number>): string {
+function report(results: CaseResult[], runsPerCase: number, confirmRuns: number, usage: Record<string, number>): string {
   const failed = results.filter(function hasMiss(result) {
     return result.missed.length > 0 || result.errored;
   });
   const lines = [
     `# Standards index test — ${failed.length === 0 ? "passed" : `failed in ${failed.length} of ${results.length} cases`}`,
     "",
-    `${MODEL}, ${runsPerCase} runs per case. Tokens: ${usage.input} input, ${usage.cacheWrite} cache write, ${usage.cacheRead} cache read, ${usage.output} output.`,
+    `${MODEL}, ${runsPerCase} runs per case, ${confirmRuns} more for a case that misses in most of them. Tokens: ${usage.input} input, ${usage.cacheWrite} cache write, ${usage.cacheRead} cache read, ${usage.output} output.`,
     "",
-    "| Case | Missed in most runs (blocks) | Missed in one run (unstable, reported) | Chosen beyond the expected (reported only) |",
+    "| Case | Missed in most runs (blocks) | Missed in some runs, not most (unstable, reported) | Chosen beyond the expected (reported only) |",
     "|---|---|---|---|",
   ];
   for (const result of results) {
@@ -108,7 +112,7 @@ function report(results: CaseResult[], runsPerCase: number, usage: Record<string
       const times = result.runs.filter(function chose(run) {
         return run.chosen.includes(name);
       }).length;
-      return `${name} ${times}/${runsPerCase}`;
+      return `${name} ${times}/${result.runs.length}`;
     }
     const extra = result.extra
       .map(function label(name) {
@@ -130,6 +134,8 @@ async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       runs: { type: "string", default: "3" },
+      // More runs for a case that misses in most of its first ones; 0: none.
+      "confirm-runs": { type: "string", default: "6" },
       concurrency: { type: "string", default: "6" },
       // The effort the agents run at: medium, the default of claude-opus-5-5.
       effort: { type: "string", default: "medium" },
@@ -139,6 +145,7 @@ async function main(): Promise<void> {
     },
   });
   const runsPerCase = Number(values.runs);
+  const confirmRuns = Number(values["confirm-runs"]);
   const effort = values.effort as "low" | "medium" | "high" | "xhigh" | "max";
 
   const tree = workingTree(ROOT);
@@ -198,6 +205,11 @@ async function main(): Promise<void> {
       return { chosen: [...new Set(response.parsed_output.standards)], usage: response.usage };
     } catch (error) {
       if (error instanceof Anthropic.APIError) return { chosen: [], error: `API ${error.status}: ${error.message}` };
+      // An answer that names something other than a standard is a run with
+      // no answer, not a test that could not run.
+      if (error instanceof Anthropic.AnthropicError && error.message.startsWith("Failed to parse structured output")) {
+        return { chosen: [], error: "an answer that names no standard of the index" };
+      }
       throw error;
     }
   }
@@ -212,8 +224,7 @@ async function main(): Promise<void> {
   const rest = await pool(jobs.slice(1), Number(values.concurrency), ask);
   const answers = [first, ...rest];
 
-  const results: CaseResult[] = ids.map(function resultOf(id, index) {
-    const runs = answers.slice(index * runsPerCase, (index + 1) * runsPerCase);
+  function resultOf(id: string, runs: Run[]): CaseResult {
     const expected = corpus.expected[id];
     return {
       id,
@@ -224,7 +235,33 @@ async function main(): Promise<void> {
       runs,
       ...grade(expected, runs),
     };
+  }
+  let results: CaseResult[] = ids.map(function firstResultOf(id, index) {
+    return resultOf(id, answers.slice(index * runsPerCase, (index + 1) * runsPerCase));
   });
+
+  // A case that missed in most runs is run again, and graded on every run.
+  const toConfirm = confirmRuns > 0 ? results.filter(needsConfirmation) : [];
+  if (toConfirm.length > 0) {
+    console.log(`Running ${toConfirm.map(function idOf(result) {
+      return result.id;
+    }).join(", ")} ${confirmRuns} more times before they block.`);
+    const more = await pool(
+      toConfirm.flatMap(function runsOf(result) {
+        return Array.from({ length: confirmRuns }, function job() {
+          return result.id;
+        });
+      }),
+      Number(values.concurrency),
+      ask,
+    );
+    answers.push(...more);
+    results = results.map(function confirmed(result) {
+      const index = toConfirm.indexOf(result);
+      if (index < 0) return result;
+      return resultOf(result.id, [...result.runs, ...more.slice(index * confirmRuns, (index + 1) * confirmRuns)]);
+    });
+  }
   const usage = { input: 0, cacheWrite: 0, cacheRead: 0, output: 0 };
   for (const answer of answers) {
     usage.input += answer.usage?.input_tokens ?? 0;
@@ -233,9 +270,9 @@ async function main(): Promise<void> {
     usage.output += answer.usage?.output_tokens ?? 0;
   }
 
-  const markdown = report(results, runsPerCase, usage);
+  const markdown = report(results, runsPerCase, confirmRuns, usage);
   mkdirSync(values.out!, { recursive: true });
-  writeFileSync(join(values.out!, "results.json"), JSON.stringify({ model: MODEL, effort, runsPerCase, usage, results }, null, 2));
+  writeFileSync(join(values.out!, "results.json"), JSON.stringify({ model: MODEL, effort, runsPerCase, confirmRuns, usage, results }, null, 2));
   writeFileSync(join(values.out!, "report.md"), markdown);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown);
   console.log(markdown);
