@@ -70,7 +70,7 @@ The test, like the real agent, receives three parts in this order:
 
 ## Expected standards
 
-[expected.json](expected.json) holds, per case, the standards that apply (`expected`), each with the reason and its source, and the standards it is a near miss for (`near_miss`). The test fails when most of a case's runs (2 or 3 of 3) miss one of its expected standards, or when a run gives no answer; a standard missed in one run only is reported as unstable, and choosing a near miss, or any other standard not expected, is only reported. How the labels were made, and every decision on a disagreement, is in [labelling/](labelling/decisions.md).
+[expected.json](expected.json) holds, per case, the standards that apply (`expected`), each with the reason and its source, and the standards it is a near miss for (`near_miss`). The test fails when most of a case's runs miss one of its expected standards — 2 or 3 of its first 3, and then 5 or more of 9, since a case that misses in most of its first 3 is run 6 more times before it blocks — or when a run gives no answer; a standard missed in some runs but not most is reported as unstable, and choosing a near miss, or any other standard not expected, is only reported. How the labels were made, and every decision on a disagreement, is in [labelling/](labelling/decisions.md).
 
 ## What keeps the corpus whole
 
@@ -81,13 +81,13 @@ Two deterministic checks, no model involved:
 
 ## The test with the model
 
-[run.ts](run.ts) asks `claude-opus-5-5`, the model the agents run on, at the effort they run at (`medium`, its default), 3 times per case which standards it would read in full, giving it the hook's instruction, the index of this tree, its role's brief and the case. It fails when most runs of a case miss an expected standard: that is a systematic miss of the index. A standard missed in one run of three is reported as unstable, to tune its entry, without blocking: with some 1,200 choices per run, demanding no miss at all would fail most runs of an index that is not getting worse. What it chose beyond the expected standards, near misses included, is only reported. It writes `report.md` and `results.json`, and in CI also the job's summary.
+[run.ts](run.ts) asks `claude-opus-5-5`, the model the agents run on, at the effort they run at (`medium`, its default), 3 times per case which standards it would read in full, giving it the hook's instruction, the index of this tree, its role's brief and the case. It fails when most runs of a case miss an expected standard: that is a systematic miss of the index. A standard missed in some runs but not most is reported as unstable, to tune its entry, without blocking: with some 1,200 choices per run, demanding no miss at all would fail most runs of an index that is not getting worse. Most of 3 runs is not enough on its own either: a standard the model chooses 8 times in 10 is missed in most of 3 one time in 10, and the corpus has dozens like it, so most queue runs used to fail on a case the change did not touch. A case that misses in most of its first 3 runs is therefore run 6 more times (`--confirm-runs`) and graded on all 9: it blocks only if the standard is chosen in fewer than 5. A standard chosen 8 times in 10 then blocks one time in 100, and one chosen 1 time in 3 still blocks 7 times in 10 (decided by David, 2026-12-18). Only the cases that miss cost the extra runs. What it chose beyond the expected standards, near misses included, is only reported. It writes `report.md` and `results.json`, and in CI also the job's summary.
 
 ```
 npm ci
 node evals/index/run.ts --dry-run --cases C14   # what the agent receives; calls nothing
 node evals/index/run.ts                         # every case, 3 runs: some 900,000 tokens
-node evals/index/run.ts --cases C13,C14 --runs 1
+node evals/index/run.ts --cases C13,C14 --runs 1 --confirm-runs 0
 ```
 
 In the merge queue, the job `index_model_test` runs it only when [model-test-needed.ts](model-test-needed.ts) finds a standard added or removed or an index entry changed; otherwise it passes without calling the model. It authenticates with Workload Identity Federation, as the service account `standards-index-test`: the rule, service account, organization and workspace ids are repository variables, and there is no API key. If the exchange fails, the job fails. It can also be started by hand (`workflow_dispatch`). No fallback model is used: a refusal is a failed run, not an answer from another model.
