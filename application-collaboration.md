@@ -87,7 +87,15 @@ An event is an envelope around the state of one aggregate, in a standard envelop
 
 The data names the domain, as [Serialization Boundaries](serialization-boundaries.md) asks of everything that crosses: the aggregate's own fields, in its own vocabulary, not a reduced shape built for one subscriber. It carries only what subscribers are allowed to receive: a field nobody authorized leaves the publisher with every event.
 
-**The type names the fact.** When a transition is a fact of the publisher's own domain that subscribers react to — an order being paid, an invoice being issued — the publisher emits a type that names it, such as `order.paid.v1`, next to or instead of a generic `order.changed.v1`. It names the fact because the fact is its own, not because of who reacts to it or how: it knows neither. Telling that transition from a generic change would mean comparing the new state with the one before, which only a subscriber holding a copy can do, and every reacting subscriber would infer the fact again, each its own way. A type that names a fact still carries the aggregate's whole state and version, like any other.
+**One change, one event.** Each change of an aggregate that is published produces exactly one event, of the type that names what happened. The types of an aggregate divide its life between them, with no overlap and no gap:
+
+- **its beginning has a type of its own** — `user.created.v1`, `membership.started.v1` — and so does its end, when it has one: `membership.ended.v1`;
+- **a generic `….changed.v1` says that an aggregate that already existed changed**, and covers only the changes no other type names. It is never published for a creation: not instead of a `….created.v1`, and not next to one;
+- **a type that would never be published does not exist**: an aggregate that only starts and ends has no `….changed.v1`.
+
+That a subscriber wants only a copy is no reason to publish a creation as a change, nor to publish the same change twice: every type carries the whole state, so a projection subscribes to all the types of the aggregate (rule 6).
+
+**The type names the fact.** When a transition is a fact of the publisher's own domain that subscribers react to — an order being paid, an invoice being issued — the publisher emits a type that names it, such as `order.paid.v1`, instead of the generic `order.changed.v1` for that change. It names the fact because the fact is its own, not because of who reacts to it or how: it knows neither. Telling that transition from a generic change would mean comparing the new state with the one before, which only a subscriber holding a copy can do, and every reacting subscriber would infer the fact again, each its own way. A type that names a fact still carries the aggregate's whole state and version, like any other.
 
 ### 4. Versioning
 
@@ -96,6 +104,7 @@ An event type is a stored schema with readers the publisher does not deploy, so 
 - **Within one major version, only additive changes**, and every subscriber's validator ignores fields it does not know. That is what lets the publisher add a field without waiting for anyone.
 - **A new value in a field subscribers branch on — a status, a kind, an enumeration — is not additive.** A subscriber that has never seen it refuses it or has no branch for it, as rule 7 of [Exhaustive State Coverage](exhaustive-state-coverage.md) warns. Either every subscriber learns it and is deployed before the publisher emits it, or it is a new major version.
 - **A change that removes, renames or narrows anything is a new major version**, shipped by expand and contract: the publisher emits the old and the new version side by side, the subscribers move to the new one, and only then does the publisher stop emitting the old one — readers before writers, as that standard's rule 4 requires.
+- **Giving a fact a type of its own, when a generic type used to cover it, takes something away from whoever reads the generic one**, although the shape of neither changes. It ships by expand and contract too: the publisher emits both types for that fact, every subscriber of the generic one subscribes to the new one, and only then does the publisher stop emitting the generic one for it. That transition is the only time one change produces two events.
 - **A type or a version that still has subscriptions cannot be retired**, and the tooling says who uses it.
 - **A subscriber gets the version it asked for**, in events and in the initial copy alike.
 
@@ -114,6 +123,8 @@ An event type is a stored schema with readers the publisher does not deploy, so 
 - **The publisher decides who may subscribe to what**, with a list of applications and the types each may receive. A request outside that list is refused with its reason. Every call to the routes that subscribe, take the initial copy, activate and deliver is authenticated as an application, with that application's one identity (rule 9) — machine-to-machine credentials, OAuth 2.0 client credentials for instance — and a person's credentials are refused there.
 - **A subscription serves to project, to react, or both**, and what it serves decides how it starts and how it tolerates a repeat.
 - **A subscription that projects starts from the current state, not from the beginning of time**: it is registered, the subscriber reads the current state of every aggregate of its types — the initial copy — and then activates, and only then does delivery start, from the moment it was registered. Rebuilding a copy is unsubscribing and subscribing again.
+- **A subscription that projects takes every type of the aggregate**, because each one covers a different part of its life (rule 3): one left out leaves the copy without those states until another change arrives, or for ever. The publisher's documentation lists the types of each aggregate together and says so. **In the initial copy each aggregate comes once, under one type**, and the publisher makes sure that none is missing.
+- **A type that serves both to project and to react is handled once**: the same handler stores the copy and does the reaction, in one transaction, so the reaction never runs before the copy holds what it needs.
 - **A subscription that only reacts takes no initial copy**: it is registered and activated, and it reacts to the facts that happen from the moment it was registered. A fact that happened before is not one it was there to react to. A reaction that also needs history — to act on facts from before its subscription — is an explicit decision, stated with the subscription: which facts, from when, and how it gets them — never by taking the states of an initial copy for facts that have just happened. When one subscription both projects and reacts, the initial copy feeds the projection and never the reaction: a state read from it is not a fact that has just happened.
 - **Every event may arrive more than once**, and every handler gives the same result for a repeat: a redelivery is normal, not an anomaly.
 - **The version rule, for a projection**: the subscriber stores what arrives only when its aggregate version is greater than the one it holds. That rule is what makes the initial copy, the events that cross it, repeats and late arrivals all converge on the latest state.
@@ -176,6 +187,8 @@ Signs that a collaboration breaks this standard:
 - a sender that waits for the result of its command by listening to the receiver's events, or a receiver that delivers the result of a command by a callback, a webhook or any other push to the sender;
 - a command whose sender has not listed every outcome — done, each refusal, nobody answers — or an asynchronous one accepted with no identifier, or whose receiver exposes no status to read its result with it;
 - a subscriber that keeps a copy only to tell which transition a generic change was, where the publisher could name the fact;
+- a creation published as a generic `….changed`, alone or next to a `….created`, or any change that produces two events outside a transition of rule 4;
+- a projection that does not subscribe to every type of the aggregate it copies, or a publisher whose documentation does not list them together;
 - a subscription that only reacts and takes an initial copy nobody decided it needs; a reaction that acts on the states of an initial copy as if they had just happened, or on facts from before its subscription with nobody having decided it should;
 - a reaction with no decision about a fact processed long after it happened;
 - a type changed in place in a way that removes, renames or narrows a field;
@@ -190,6 +203,8 @@ Signs that a collaboration breaks this standard:
 
 **Measured in this organization:** every collaboration between its applications was a synchronous call, and one screen of a web application with thirty people on it made some thirty-two calls to the platform web service to show their names, photos and emails — and showed nothing when the platform web service did not answer. None of the applications had a way to say that something had changed; the only way to know was to ask, every time.
 
+**Measured in this organization**, for rule 3's «one change, one event». On 2026-12-22, reviewing the events planned for organizations and memberships, creating an organization was going to publish both `organization.created.v1` and `organization.changed.v1`, with the same content. The plan had copied the events of users and profiles, where `user.changed.v1` was the only type and was published for a creation too, so its name said something false and no application could tell that somebody was new. This standard allowed it: it let a named fact go «next to or instead of» the generic one. Separating the types already in production needs three deploys, one per step of rule 4; naming them well from the start would have needed none.
+
 Asking every time is the default nobody chooses on purpose. It looks like the simplest design and it is the most coupled one: the asker's availability becomes the product of every owner's, its latency the sum of its calls, and the owner's load grows with every screen any other application adds. An event recorded with its change and a copy kept from it reverse that: the owner can be down, slow or deploying and every other application keeps working.
 
 What makes a copy trustworthy is not the transport. It is five guarantees: the change and its event are stored together; a subscriber that was down receives everything when it is back; a repeat is processed once, and a reaction's work is done once; the copy converges on the latest state whatever the order; and a failure nobody can recover from ends in an alert instead of a copy that silently stops moving.
@@ -200,6 +215,8 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 - Does anything change data another application owns other than a command to its owner?
 - Is every command a direct call to an entry point of the receiver, never an event? Does its result come through the command's own channel — the response, or, when it is asynchronous, its status asked for with the identifier it was accepted with — and never from the receiver's events, a callback or a webhook? Does the sender list every outcome, and is a repeat idempotent or refused by name?
 - Does each event type have exactly one publisher, and does the publisher release its schemas?
+- Does each change of an aggregate publish exactly one event? Does its creation have a type of its own, and is the generic `….changed` published only for an aggregate that already existed?
+- Does every projection subscribe to all the types of the aggregate it copies, and does each aggregate come once in the initial copy?
 - Does the event carry the whole state, the aggregate version, its position and its trace, with its time in UTC and ISO 8601 with milliseconds?
 - Is every change to a type additive within its version, or a new version shipped by expand and contract?
 - Is the event recorded in the same transaction as its change, through the common library, with no event sent inside the operation?
@@ -219,6 +236,7 @@ What makes a copy trustworthy is not the transport. It is five guarantees: the c
 When finishing the work, state:
 
 - each exchange between applications the change adds or changes, whether it is an event, a query or a command; for a query, which reason applies; for a command, whether it is synchronous or asynchronous and, for an asynchronous one, the status its sender reads and with which identifier;
+- for each aggregate published: its types, and which changes each one covers, with no overlap and no gap;
 - for each event type: its publisher, its version, whether the change to it is additive or a new version, and which step of expand and contract it is;
 - for each subscription: its publisher and types, and whether it projects, reacts or both; for a projection, how the initial copy is taken and how repeats and versions are handled; for a reaction, why it is a reaction and not a command, that it starts from its subscription or which history it takes and why, how a repeat is kept from repeating its effect, and what it does with a fact that arrives late;
 - which failures are transient and which permanent, what reports and what alerts;
