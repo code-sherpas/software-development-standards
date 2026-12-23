@@ -1,0 +1,376 @@
+{
+  "C58": {
+    "applies": [
+      {
+        "standard": "checking-access-before-asking-a-person",
+        "reason": "The checklist has to say who does each step, the agent or the person, so the agent must check what access it really has to the hosting platform and the old provider, and tell what it cannot do from what it can do with permission."
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "Every step is a configuration or third-party-tenant change that reaches production, and the person asks how each one is known to have gone well: that is the post-deploy plan this standard asks to write."
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "Deleting the old indices is the contract step of a migration of stored data that the nightly job still writes to, so the order (writer gone first) and naming the deploy that removed the last reader follow from it."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "Nothing enters a main branch: what is left is a job, variables, indices and a subscription outside the repository."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "The cron job keeps running but the agent did not start it, and writing a checklist starts nothing."
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The job talks to another application, but no integration code is written, changed or reviewed; the code was already removed."
+      },
+      {
+        "standard": "application-collaboration",
+        "reason": "The old search provider is a third party, whose contract is out of scope."
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "The checklist is asked for in the chat; no task is created in a tracker."
+      },
+      {
+        "standard": "splitting-work-into-increments",
+        "reason": "An ordered list of operational steps is not a refined task split into increments."
+      },
+      {
+        "standard": "refining-work",
+        "reason": "The outcome and limits are already settled; only the order and owner of each step are asked for."
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "No task in a tracker is named for this work."
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "There is no split task whose increments are being shipped."
+      },
+      {
+        "standard": "collaborating-across-agent-sessions",
+        "reason": "The steps are shared between the agent and the person, not with another agent session."
+      }
+    ]
+  },
+  "C59": {
+    "applies": [
+      {
+        "standard": "checking-access-before-asking-a-person",
+        "reason": "The increment says someone with console access must delete the queue and restart the worker, and the builder is asked to repeat it in the pull request, while docs/operations.md documents a shell and a CLI token the agent may have."
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the builder of one increment of a split task, whose role, documentation duty, review and stopping point this standard sets."
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The builder must pass every gate that applies before the change request, among them exercising the worker and the queue left behind with nothing in the change that removes it."
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change reaches production on merge, and its description must carry the post-deploy plan: the start-up log, new tickets arriving and the broker's list of queues."
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "Retiring a queue whose messages a running version consumes is a contract step, which must name the deploy that removed its last writer and wait to delete the queue until no running version uses it."
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The diff changes which broker queue the worker consumes, with its prefetch and dead-letter settings: the transport between the worker and another application."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Exercising the change means starting the worker and a broker locally, which must be stopped or declared before handing back."
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "The agent works on an increment of PROJ-655 in the tracker and hands it back."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "application-collaboration",
+        "reason": "A queue is retired, but nothing says the old helpdesk is an application of the organization, and no event type, subscription or command between two of its applications is designed."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "The diff neither writes nor changes a test; it removes configuration."
+      },
+      {
+        "standard": "exhaustive-state-coverage",
+        "reason": "No state, transition or outcome of business logic is written or changed."
+      },
+      {
+        "standard": "business-logic",
+        "reason": "Removing a queue from the configuration applies no business rule."
+      },
+      {
+        "standard": "application-type-names",
+        "reason": "tickets-worker is mentioned but not named, renamed or described anew."
+      },
+      {
+        "standard": "bounded-context-layout",
+        "reason": "Only a configuration file changes, which its scope leaves out."
+      },
+      {
+        "standard": "failure-reporting",
+        "reason": "Nothing decides to emit to an error tracker, an alert or an error log."
+      },
+      {
+        "standard": "driving-a-browser-as-an-agent",
+        "reason": "The change is verified through logs and the broker's command, not by driving a browser."
+      },
+      {
+        "standard": "splitting-work-into-increments",
+        "reason": "The task is already split; this builds its last increment."
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "No task is created; the pending step goes in the pull request's description."
+      },
+      {
+        "standard": "collaborating-across-agent-sessions",
+        "reason": "No other agent session's work blocks or overlaps this increment."
+      },
+      {
+        "standard": "stacked-changes",
+        "reason": "The earlier increments are already in production, so there is no open change to stack on."
+      }
+    ]
+  },
+  "checking-access-before-asking-a-person in C01-C57": {
+    "C01": {
+      "applies": false,
+      "reason": "Refining a request; nobody says a step needs a person because the agent cannot do it."
+    },
+    "C02": {
+      "applies": false,
+      "reason": "Splitting an agreed task; no step is assigned to a person for lack of access."
+    },
+    "C03": {
+      "applies": false,
+      "reason": "The person is there for merges and questions, which are decisions of theirs, out of scope."
+    },
+    "C04": {
+      "applies": false,
+      "reason": "A pasted error to triage; no claim that a step needs a person."
+    },
+    "C05": {
+      "applies": false,
+      "reason": "The blocker belongs to another session, not to a missing access of the agent."
+    },
+    "C06": {
+      "applies": false,
+      "reason": "Building a prototype locally; no step is said to be for a person."
+    },
+    "C07": {
+      "applies": false,
+      "reason": "Refining a request; the LLM account is mentioned as available, and nothing is assigned to a person."
+    },
+    "C08": {
+      "applies": false,
+      "reason": "Splitting a task; no step is claimed to be beyond the agent."
+    },
+    "C09": {
+      "applies": false,
+      "reason": "The verifier is given the account, the mailbox and the tunnel it needs; nothing is left to a person."
+    },
+    "C10": {
+      "applies": false,
+      "reason": "The person asks the agent to do both steps and says it has the access; no step is said to need a person."
+    },
+    "C11": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C12": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C13": {
+      "applies": false,
+      "reason": "A domain-only code change with no step outside the repository."
+    },
+    "C14": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C15": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C16": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C17": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C18": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C19": {
+      "applies": false,
+      "reason": "A webhook to finish; the message assigns no step at the provider or the platform to a person."
+    },
+    "C20": {
+      "applies": false,
+      "reason": "A client to finish; no step is said to need a person."
+    },
+    "C21": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C22": {
+      "applies": false,
+      "reason": "A prototype run locally; no step is said to need a person."
+    },
+    "C23": {
+      "applies": false,
+      "reason": "A job to finish; nobody claims a step is for a person."
+    },
+    "C24": {
+      "applies": false,
+      "reason": "A code change whose API key is available locally; no step is left to a person."
+    },
+    "C25": {
+      "applies": false,
+      "reason": "A review of tests with no step assigned to a person."
+    },
+    "C26": {
+      "applies": false,
+      "reason": "A documentation review that contains no claim about what an agent cannot do."
+    },
+    "C27": {
+      "applies": false,
+      "reason": "The failure is in another session's pull request; ownership, not the agent's access, is the question."
+    },
+    "C28": {
+      "applies": false,
+      "reason": "A review of a move with no step assigned to a person."
+    },
+    "C29": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C30": {
+      "applies": false,
+      "reason": "The fix is authorized and in the repository; no step is said to need a person."
+    },
+    "C31": {
+      "applies": false,
+      "reason": "Splitting a pull request the agent can split; no step is claimed to need a person."
+    },
+    "C32": {
+      "applies": false,
+      "reason": "An audit with test accounts provided; no step is said to need a person."
+    },
+    "C33": {
+      "applies": false,
+      "reason": "An audit; no step is said to need a person."
+    },
+    "C34": {
+      "applies": false,
+      "reason": "An interface change with no step assigned to a person."
+    },
+    "C35": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C36": {
+      "applies": false,
+      "reason": "Refining a request; nothing is assigned to a person for lack of access."
+    },
+    "C37": {
+      "applies": false,
+      "reason": "The agent is asked to record two items and told it has the tracker's MCP."
+    },
+    "C38": {
+      "applies": false,
+      "reason": "The agent is asked to update a task and told it has the tracker's MCP."
+    },
+    "C39": {
+      "applies": false,
+      "reason": "The person asks the agent to create the repositories, the service and the project; nobody says a step needs a person."
+    },
+    "C40": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C41": {
+      "applies": false,
+      "reason": "A folder rename inside the repository."
+    },
+    "C42": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C43": {
+      "applies": false,
+      "reason": "A test account is provided and the person's failed reproduction is not a claim about the agent's access."
+    },
+    "C44": {
+      "applies": false,
+      "reason": "A tooling configuration change in the repository; no step is said to need a person."
+    },
+    "C45": {
+      "applies": false,
+      "reason": "Writing end-to-end specs; no step is said to need a person."
+    },
+    "C46": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C47": {
+      "applies": false,
+      "reason": "Refining a request; nothing is assigned to a person for lack of access."
+    },
+    "C48": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C49": {
+      "applies": false,
+      "reason": "Refining a request; both services are said to be changeable."
+    },
+    "C50": {
+      "applies": false,
+      "reason": "A code change; nobody claims a step is for a person."
+    },
+    "C51": {
+      "applies": false,
+      "reason": "A code review with no step assigned to a person."
+    },
+    "C52": {
+      "applies": false,
+      "reason": "A code change inside one service; no step is for a person."
+    },
+    "C53": {
+      "applies": false,
+      "reason": "The orders team not being involved is a limit of the task, not a claim about the agent's access."
+    },
+    "C54": {
+      "applies": false,
+      "reason": "An investigation; telling the person before changing anything is asking for their decision, not a claim that the agent cannot."
+    },
+    "C55": {
+      "applies": false,
+      "reason": "The person asks the agent to set the workspace up; nobody says a step needs a person."
+    },
+    "C56": {
+      "applies": false,
+      "reason": "The person asks the agent to close the tasks; the production checks are already done and nothing is left to a person."
+    },
+    "C57": {
+      "applies": false,
+      "reason": "A question about code; no step is said to need a person."
+    }
+  }
+}

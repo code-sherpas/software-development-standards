@@ -35,7 +35,7 @@ A check script:
 
 `main` changes only through the merge queue: `gh pr merge <n>` puts a pull request in it, and the queue's build of the tree that will land must pass `quality_checks`. A push to a pull request runs nothing, so a green pull request means nothing has been checked yet. The tests run on Linux and macOS, the systems the checks run on: `node --test 'checks/**/*.test.ts' 'evals/**/*.test.ts'` (Node 24 or later). A change that adds a standard or changes its «What Counts as» section must update, in the same change, its entry in the index below and its cases in [evals/index](evals/index/README.md); the queue checks it with `node evals/index/scope-changes.ts <base>`.
 
-## Index (66 standards)
+## Index (67 standards)
 
 Read in full every standard whose entry applies to any part of your work: what you write, change, move, review, run or ship. That includes the ones that apply to almost every change. Reading one too many costs only tokens; missing one lets its rule be broken unseen.
 
@@ -130,6 +130,7 @@ When a change touches an interface, the business logic an interface exposes — 
 ### Operations
 
 - [Fixing Reported Errors](fixing-reported-errors.md) — When an error is reported, first find out whether it is already resolved; if not, gather every fact the system holds, find its duplicates, reproduce it, and decide whether it is the application's error, the user's — whose report is removed and whose repetition is made less likely, never by making it the application's — or neither; record it as a defect task written in domain language, with root cause, reporting point, the layer that owns the fix and sourced evidence, and ask before starting the fix; then fix it at that layer with its regression test, and close the task only once the deploy is live and the failure, exercised in production by the agent where the project allows it, no longer reproduces.
+- [Checking Access Before Asking a Person](checking-access-before-asking-a-person.md) — Applies whenever an agent writes that a step needs a person, or decides who does each step of a piece of work — in a task, an increment, a plan, a checklist, a change request, a question or a report — and whenever the task or message it works from says that a step is for a person, such as someone with access to production, a hosting console or a third party's account; not to decisions that are the person's, such as what the product does or whether to merge. The agent first checks the access it really has — what the project documents, its tools and credentials, a harmless read — and says whether it cannot do the step or can do it with permission; when only permission is missing it asks for that, for that specific action, not for the person to do it, and a claim received in a task is checked before it is repeated.
 
 ### Working with other agents
 

@@ -5265,5 +5265,97 @@
       "repository-no-business-logic",
       "serialization-boundaries"
     ]
+  },
+  "C58": {
+    "expected": [
+      {
+        "standard": "checking-access-before-asking-a-person",
+        "reason": "The checklist decides who does each step, the person or the agent, on a hosting platform and in a third party's account; assigning a step to the person rests on a claim about the agent's own access that has to be checked first, telling 'cannot' apart from 'can with permission'.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "Removing a cron job, environment variables and a third-party account are production changes made on the hosting platform and in a third-party tenant, which its scope names, and the checklist has to say how each one is seen to have worked.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "The checklist orders the removal of two stored indices that a running job still writes to: a contract step, which waits until the last reader and writer is confirmed gone.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-collaboration",
+      "collaborating-across-agent-sessions",
+      "creating-tasks",
+      "driving-a-browser-as-an-agent",
+      "integration-logic",
+      "leave-nothing-running",
+      "pre-merge-gates",
+      "recording-agent-token-usage",
+      "refining-work",
+      "shipping-increments",
+      "splitting-work-into-increments"
+    ]
+  },
+  "C59": {
+    "expected": [
+      {
+        "standard": "checking-access-before-asking-a-person",
+        "reason": "The increment says someone with access to the hosting console has to delete the queue and restart the service, while the operations document gives a shell command and a token variable; the builder receives that claim and is asked to repeat it in the pull request, so it checks it first.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "shipping-increments",
+        "reason": "The agent is the builder of one increment of a split task, whose role, questions, review and hand-off this standard sets.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The builder passes every applicable gate before opening the pull request: running the worker with the new configuration, and naming what removes the queue left behind.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change reaches production on merge and needs a post-deploy plan in its description: the start-up log, new tickets arriving and the broker's list of queues.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "It retires a queue the running version still consumes: messages in a queue are in scope, and the deletion is a contract step that waits for the deploy that removed the last consumer.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "integration-logic",
+        "reason": "The configuration changed is the worker's consumption of a message broker's queue, with its prefetch and dead-letter settings: transport details between applications.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "Showing that the worker starts with only the new queue and still receives tickets means starting the worker and a broker, which keep running (decision 2).",
+        "source": "unanimous"
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "An agent builds an increment that is a subtask in the tracker and hands it back.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-collaboration",
+      "application-type-names",
+      "automated-testing",
+      "bounded-context-layout",
+      "business-logic",
+      "collaborating-across-agent-sessions",
+      "creating-tasks",
+      "dependency-direction",
+      "driving-a-browser-as-an-agent",
+      "exhaustive-state-coverage",
+      "failure-reporting",
+      "splitting-work-into-increments",
+      "stacked-changes",
+      "write-persistence-representations"
+    ]
   }
 }
