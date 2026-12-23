@@ -174,6 +174,13 @@ The gate above is conditional on a pre-merge plan existing, which leaves a hole:
 
 **When no plan exists, write down the steps as you take them** and put them in the change. You had to decide what to check anyway; writing it down costs nothing extra and means the next person inherits a plan instead of re-deriving one.
 
+**A case you know nobody exercised blocks the merge.** "Not tested", in your notes or in a report you received, is a step still to be run, not a limitation to pass on:
+
+- **if it can be exercised, exercise it** before merging, or before asking for permission to merge;
+- **if it cannot**, say why and what would unblock it, as in Gate 2. The person accepts that case explicitly, or the merge waits. A general permission to merge does not accept it.
+
+A report that does not say what was observed in a case counts as "not tested" for that case.
+
 **If you find yourself arguing that a regression is unlikely, you have already failed the test.** "Unlikely" is not "evidently impossible", and the argument is the tell: a regression you have to reason your way past is one you can see. Exercise it.
 
 ## Gate 4: You Have Run the Data Migration Against a Representative Dataset
@@ -291,6 +298,7 @@ Before integrating, ask:
 - Do the diff's file count and deletions match what the change claims to do?
 - Has every review comment been read and attended to, including the bots' and the ones the platform marked outdated — and is every review thread marked resolved?
 - Did *you* run the pre-merge plan, or exercise the change by hand, and observe the outcomes?
+- Is there any case you know was not exercised? Was it exercised before merging, or did the person accept it explicitly?
 - If data already stored is transformed: did you run the migration against a dataset containing the old shape, the already-migrated shape, the absent, the broken, and what must not be touched — and assert on the resulting counts?
 - If the change can leave data behind: did you name the mechanism that removes it, and watch it delete something?
 - If the change adds or changes an entry point, or what one returns: did you call it — the operation, not the screen — as each identity its rule must refuse, see the refusal and the unchanged state, and read what every role that can reach it receives?
@@ -303,6 +311,7 @@ When integrating a change, state:
 
 - which conditions of Gate 1 you verified, and how — and, for a change that went through a merge queue, how you checked that the queue waits for every required check;
 - which pre-merge plan you ran, or how you exercised the change by hand, and what you observed;
+- any case that was not exercised, why, and who accepted it, in which words;
 - for a data migration: what the starting dataset contained, and the counts before and after;
 - for leftover data: which mechanism removes it, and what you saw it delete;
 - for an entry point or a response: which identities you called it as, what each received, and that the refused ones changed nothing — or that the change touches no entry point and no response;

@@ -63,10 +63,13 @@ A sub-agent that needs an answer or a decision stops with the question, the opti
 
 The builder:
 
+- before exercising it, lists the cases to exercise, taken from the task: each acceptance criterion, and each row of the task's tables the change touches, every way of reaching it included. Automated tests covering a case do not take it off the list;
 - builds the increment and its tests;
 - updates, in the same change, the product documentation the increment makes untrue: the documentation describes what the product does, and this is when that changes;
 - passes every gate of [Pre-Merge Gates](pre-merge-gates.md) that applies;
 - has a reviewer review it, fixes what the review finds, and opens the change request.
+
+Its report goes through that list case by case: what was done and what was seen, or **«not exercised»** and why. "It was rehearsed" says neither. What is not exercised blocks the merge, as [Pre-Merge Gates](pre-merge-gates.md) says in Gate 3, so the builder exercises whatever it can before reporting.
 
 Then it stops. It does not wait for the merge queue or the deploy: waiting with its context loaded costs as much as working.
 
@@ -76,9 +79,13 @@ The reviewer reads the task, the increment and the change, and checks the change
 
 When the change carries a migration, leaves data behind, or adds or changes an entry point, the reviewer also checks that the builder's report shows how gates 4 to 6 of [Pre-Merge Gates](pre-merge-gates.md) were met: a reviewer reads the code that is there, and those gates are about what is not.
 
+The reviewer compares the builder's list of cases with the task. A case that is missing, or that has no result, is a finding.
+
 If a standard applied that the builder did not read, the finding says so: that increment becomes a case of the standards index test (`evals/index` in the standards repository), so the index is fixed where it failed.
 
 ### 8. Merge
+
+Before asking, the coordinator reads the builder's cases. One that is not exercised and can be goes back to the builder. One that cannot be is asked about on its own, with what is missing to exercise it: permission to merge does not accept it, and neither does a waiver to merge without asking.
 
 The coordinator asks the person for permission to merge, gathering the increments that are ready into one question. Only with that permission does it put them in the merge queue — unless the person said, when starting the run, that it may merge without asking.
 
@@ -110,6 +117,8 @@ If the person asks to carry on in this same session instead, say once what it co
 
 **Measured in the same repository, 2026-10-19 to 2026-11-01:** whole-context rewrites after a pause of 5 to 60 minutes were 8 % of all usage, and 152 of those 165 rewrites were sub-agents waiting — on a `sleep`, on `gh`, on a long build — with the five-minute cache sub-agents get. Giving sub-agents a one-hour cache would cost about as much as it saves: it makes every cache write of theirs dearer.
 
+**Measured in this organization, 2026-12-23:** a builder reported that a person's first login had not been rehearsed. The coordinator passed it on as a limitation, merged and deployed. Whether two other cases had been looked at, the report did not say. The person asked whether the three could be tried locally: they could, and it took minutes. The task's own table listed that login; the list of what to rehearse did not.
+
 ## Review Questions
 
 - Was every increment started only once every blocker was verified in production?
@@ -117,6 +126,8 @@ If the person asks to carry on in this same session instead, say once what it co
 - Did any sub-agent wait for CI, the queue, a deploy or a `sleep` instead of reporting and stopping?
 - Did a review find a standard that applied and the builder did not read, and did that increment become a case of the standards index test?
 - Did any question that was the person's get answered without them?
+- Did the cases to exercise come from the task's acceptance and tables, and does the report say what was seen in each one?
+- Did anything merge with a case not exercised that could have been, or without the person accepting the one that could not?
 - Was the reviewer a different agent from the builder, and did it leave the change untouched?
 - For a change with a migration, data left behind or a new or changed entry point, did the review check how gates 4 to 6 were met?
 - Does every shipped increment have its product documentation updated in its own change?
