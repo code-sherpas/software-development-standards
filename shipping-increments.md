@@ -63,7 +63,7 @@ A sub-agent that needs an answer or a decision stops with the question, the opti
 
 The builder:
 
-- before exercising it, lists the cases to exercise, taken from the task: each acceptance criterion, and each row of the task's tables the change touches, every way of reaching it included. Automated tests covering a case do not take it off the list;
+- before exercising it, lists the cases to exercise, taken from the task: each acceptance criterion, and each row of the task's tables the change touches, every way of reaching it included. Those tables are the ones [Exhaustive State Coverage](exhaustive-state-coverage.md) asks for while the work is settled: this list runs them in the application and does not replace them, and a case that turns out to be missing from them is corrected in the task, as rule 5 says. Automated tests covering a case do not take it off the list;
 - builds the increment and its tests;
 - updates, in the same change, the product documentation the increment makes untrue: the documentation describes what the product does, and this is when that changes;
 - passes every gate of [Pre-Merge Gates](pre-merge-gates.md) that applies;
