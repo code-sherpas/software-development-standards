@@ -59,6 +59,8 @@ Each increment is a subtask of the task, in the project's task tracker, with:
 
 Nothing the task already says is repeated: every session that ships the increment reads both. No file paths and no code.
 
+**An increment that says a step needs a person has checked it first**, as rule 4 of [Shipping Increments](shipping-increments.md) requires, and says whether what is missing is access or only permission.
+
 **Before an increment is planned as a new subtask, search the tracker for a task that already tracks its work**, as [Creating Tasks](creating-tasks.md) requires. The plan says which existing task each such increment extends or replaces, and that is confirmed with the rest of the plan.
 
 **Sub-items the task had before it was split** — written before it was refined, such as the findings of an audit — do not decide how many increments there are or what each one holds. Together, the increments cover at least everything those sub-items covered. Once the plan is confirmed, those sub-items are deleted and the increments created in their place.
@@ -101,6 +103,7 @@ If the person asks to carry on in this same session instead, say once what it co
 - Is every dependency a blocking relation, and does the order respect them?
 - Does every increment that depends on something unproven prove it, under real conditions, in its acceptance?
 - Does the flag strategy say which increment turns the flag on, or that none is needed?
+- Does every step said to need a person say whether access or only permission is missing, and was that checked?
 - Does any increment repeat what the task says, or carry file paths or code?
 - Was every wrong assumption the code revealed corrected in the task, and marked for review?
 - Was the shipping session started only after the person accepted, from the task alone — or, where the runtime cannot start one, was the exact instruction to carry on given instead?

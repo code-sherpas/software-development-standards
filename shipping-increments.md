@@ -52,6 +52,13 @@ The coordinator picks unblocked increments in the plan's order, up to **in paral
 
 A sub-agent that needs an answer or a decision stops with the question, the options and the one it recommends. The coordinator answers what is technical and within what the task says; anything else goes to the person. Then it resumes the same sub-agent with the answer, so nothing it already did is lost. The other builders carry on meanwhile.
 
+**Before saying that a step needs a person, check it.** Whoever writes it — in a task, an increment, a change request or a question — first finds out what access the agent really has: what the project documents, the credentials and tools of its environment, and a harmless read to try them. Then it says which of the two it is:
+
+- **The agent cannot do it**: say what is missing and what was tried. The person does it, or grants the access.
+- **The agent can do it with permission**: ask the person for permission for that specific action, not to do it for the agent. Having the access is not having the permission.
+
+**Whoever receives that claim in a task checks it the same way before repeating it**, and corrects the task if it was wrong.
+
 ### 5. When the increment turns out larger
 
 - **Larger in what it touches** — a migration, another layer, a new entry point: the builder reads the standards that part touches, and reports them.
@@ -110,6 +117,8 @@ If the person asks to carry on in this same session instead, say once what it co
 
 **Measured in the same repository, 2026-10-19 to 2026-11-01:** whole-context rewrites after a pause of 5 to 60 minutes were 8 % of all usage, and 152 of those 165 rewrites were sub-agents waiting — on a `sleep`, on `gh`, on a long build — with the five-minute cache sub-agents get. Giving sub-agents a one-hour cache would cost about as much as it saves: it makes every cache write of theirs dearer.
 
+**Measured in this organization, 2026-12-23:** an increment said that removing a subscription and restarting a service needed a person with the hosting platform's console. The agent shipping it repeated that without checking, until the person asked why it could not do it itself. It could: it had shell access to both services and a key to the platform's API. What it lacked was permission.
+
 ## Review Questions
 
 - Was every increment started only once every blocker was verified in production?
@@ -117,6 +126,7 @@ If the person asks to carry on in this same session instead, say once what it co
 - Did any sub-agent wait for CI, the queue, a deploy or a `sleep` instead of reporting and stopping?
 - Did a review find a standard that applied and the builder did not read, and did that increment become a case of the standards index test?
 - Did any question that was the person's get answered without them?
+- Was every step said to need a person checked against the access the agent really has, and was permission asked for when that was all that was missing?
 - Was the reviewer a different agent from the builder, and did it leave the change untouched?
 - For a change with a migration, data left behind or a new or changed entry point, did the review check how gates 4 to 6 were met?
 - Does every shipped increment have its product documentation updated in its own change?
