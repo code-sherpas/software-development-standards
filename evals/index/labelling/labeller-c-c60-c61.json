@@ -1,0 +1,62 @@
+{
+  "C60": {
+    "applies": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The correction has to enter the main branch and the scope is every route into it without exception; documentation is only exempt from exercising by hand, while the readiness conditions (diff is what it claims, checks, threads) still hold."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "post-deploy-verification",
+        "reason": "Every change is in scope except a closed list, and documentation is the first item of that list."
+      },
+      {
+        "standard": "application-type-names",
+        "reason": "It edits a README, but only install and start commands: no application is named, renamed or described, nor how applications relate."
+      },
+      {
+        "standard": "internationalization",
+        "reason": "A person reads the text, but it is developer documentation in a repository, not product copy or content derived from the product's data."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "`pnpm dev` is written in the document, not started by the work; it would only apply if the agent chose to run it to check the instructions."
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "The possible same problem in a second file is corrected in the same change, not recorded as a task."
+      }
+    ]
+  },
+  "C61": {
+    "applies": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The workflow change reaches main through a pull request, and every route into the main branch is in scope, so its readiness conditions and the exercise of the change hold before it is merged."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "post-deploy-verification",
+        "reason": "The change is tooling configuration that does not run inside the product, which is in the closed list of exemptions."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "The workflow runs pytest, but no test is written, reviewed or repaired: only how dependencies are installed changes."
+      },
+      {
+        "standard": "expand-contract-schema-changes",
+        "reason": "It introduces a cache, but of CI dependencies, not a stored value that a running version of the application reads or writes."
+      },
+      {
+        "standard": "checking-access-before-asking-a-person",
+        "reason": "The person is hard to reach, but no step is claimed to need a person for lack of access; the approval and the worktree are the person's decisions, which are out of scope."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "The workflow runs on GitHub's runners and ends by itself; the work starts nothing of the agent's that keeps running."
+      }
+    ]
+  }
+}

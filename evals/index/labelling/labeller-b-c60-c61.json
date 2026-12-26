@@ -1,0 +1,50 @@
+{
+  "C60": {
+    "applies": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The correction has to reach main, and every route into the main branch is in scope without exception; documentation is only exempt from exercising it by hand (Gate 3), not from Gate 1."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "post-deploy-verification",
+        "reason": "It is a change reaching main, but documentation is on the closed list of exemptions."
+      },
+      {
+        "standard": "application-type-names",
+        "reason": "It edits a README, but the text is install and start commands, not a description of which applications a system has, and nothing is named or renamed."
+      },
+      {
+        "standard": "internationalization",
+        "reason": "It changes text people read, but it is developer-facing setup documentation, not product copy; developer-facing output is out of scope."
+      },
+      {
+        "standard": "creating-tasks",
+        "reason": "A second file may have the same problem, but it is corrected in the same change and no task is created."
+      }
+    ]
+  },
+  "C61": {
+    "applies": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The workflow change reaches main through a pull request, and every route into the main branch is in scope; the tooling exemption covers only Gate 3."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "post-deploy-verification",
+        "reason": "CI configuration is tooling configuration that does not run inside the product, which is on the closed list of exemptions."
+      },
+      {
+        "standard": "stacked-changes",
+        "reason": "Its scope includes CI configuration that decides which checks run for stacked change requests; caching dependencies does not change which checks run or when, and nothing is stacked."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "The workflow runs pytest, but no test is written, reviewed or repaired."
+      }
+    ]
+  }
+}
