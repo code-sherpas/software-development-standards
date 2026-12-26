@@ -110,6 +110,11 @@
         "standard": "recording-agent-token-usage",
         "reason": "The ship-increments coordinator works on PROJ-412 and its increments, records its own figure on the parent when the run ends, and closes increments once verified.",
         "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "The coordinator talks to the person and starts work whose builders, its sub-agents, will leave commits, so each parallel increment needs its own worktree and a change request.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -143,6 +148,7 @@
       }
     ],
     "near_miss": [
+      "exclusive-worktree-and-change-request",
       "refining-work"
     ]
   },
@@ -226,6 +232,11 @@
       {
         "standard": "driving-a-browser-as-an-agent",
         "reason": "Building a prototype and checking it works by clicking through it in desktop and mobile viewports is an agent trying a prototype in a browser.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "The agent talks to the person and will change the prototype's files in the repository, and prototypes are named in scope.",
         "source": "unanimous"
       }
     ],
@@ -1910,6 +1921,11 @@
         "standard": "driving-a-browser-as-an-agent",
         "reason": "Finishing a prototype and checking it works on laptops and phones means running it and operating it in a browser: trying a prototype.",
         "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "The agent talks to the person and will finish the prototype's code in prototype/, and prototypes are named in scope.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -2613,6 +2629,11 @@
         "standard": "recording-agent-token-usage",
         "reason": "Fixing BOOK-77 is agent work on a tracker task; the fixer records its tokens there, and the task cannot be closed with the field empty.",
         "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "The person has said to go ahead with the fix, so the agent that talks to them starts work that leaves commits.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -2644,6 +2665,11 @@
       {
         "standard": "stacked-changes",
         "reason": "The core of the request: split #812 into change requests reviewed and merged one at a time where the API needs the tables and the page needs the API. Opening the API PR on top of the unmerged tables PR (and the page on the API) is stacking on a real dependency (one stack per line of work, foundations below); the migration targets the trunk on its own. It also forbids keeping billing stacked on Marta's unreviewed #806: no stacking on somebody else's work without agreeing it, a small piece (the test-DB fix) is not a reason to stack the whole change, and a dependency that does not exist (billing never uses the phone) means taking it out and targeting the trunk. Each layer must run checks against the stack's base, and merging lands the lowest ready layer one at a time.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "Splitting the branch into separate pull requests creates new branches and commits, done by the agent that talks to the person.",
         "source": "unanimous"
       }
     ],
@@ -3441,6 +3467,11 @@
         "standard": "application-type-names",
         "reason": "The work names two new applications in every place the standard lists — their repositories, the Render service and the Sentry project — chooses their types (a web service other programs call, and a React Native application for Android and iOS), and writes READMEs that describe which applications the system has and how they relate, where the request's words 'backend' and 'app' are the synonyms rule 8 replaces.",
         "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "The agent talks to the person and writes a README in each new repository, documentation that leaves commits in a repository.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -3544,6 +3575,11 @@
         "standard": "integration-logic",
         "reason": "Decision 1: the repository that moves is code that talks to a database, and a move is a refactor that must preserve that exchange.",
         "source": "decision 26"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "Renaming the folder, moving its files and fixing imports leaves commits, done by the agent that talks to the person.",
+        "source": "unanimous"
       }
     ],
     "near_miss": [
@@ -3788,9 +3824,10 @@
       }
     ],
     "near_miss": [
-      "pre-merge-gates",
       "automated-testing",
-      "exhaustive-state-coverage"
+      "exclusive-worktree-and-change-request",
+      "exhaustive-state-coverage",
+      "pre-merge-gates"
     ]
   },
   "C44": {
@@ -3804,6 +3841,11 @@
         "standard": "leave-nothing-running",
         "reason": "Windows left on the person's screen are its subject, and checking that the new configuration starts headless and bounded means launching the MCP browser (and the app on port 4000), which must be stopped and seen stopped before handing back.",
         "source": "decision 33"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "Stopping the windows and the hangs means changing the repository's MCP configuration and AGENTS.md, configuration and documentation that leave commits.",
+        "source": "unanimous"
       }
     ],
     "near_miss": []
@@ -5356,6 +5398,46 @@
       "splitting-work-into-increments",
       "stacked-changes",
       "write-persistence-representations"
+    ]
+  },
+  "C60": {
+    "expected": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "Every route into the main branch is in scope, documentation included; only exercising by hand is exempt, while an up-to-date base, checks, the diff's size and review threads still have to hold.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "Correcting the README and possibly the getting-started guide is documentation work that leaves commits, however small.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "application-type-names",
+      "creating-tasks",
+      "internationalization",
+      "leave-nothing-running",
+      "post-deploy-verification"
+    ]
+  },
+  "C61": {
+    "expected": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The workflow change enters main through a pull request, and every route into the main branch is in scope.",
+        "source": "unanimous"
+      },
+      {
+        "standard": "exclusive-worktree-and-change-request",
+        "reason": "Caching the dependencies changes the CI workflow, configuration that leaves commits, done by the agent that talks to the person.",
+        "source": "unanimous"
+      }
+    ],
+    "near_miss": [
+      "automated-testing",
+      "post-deploy-verification",
+      "stacked-changes"
     ]
   }
 }

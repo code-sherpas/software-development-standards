@@ -1,0 +1,62 @@
+{
+  "C60": {
+    "applies": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "Every route into the main branch is in scope, documentation included; only exercising by hand is exempt, while an up-to-date base, checks, the diff's size and review threads still have to hold."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "post-deploy-verification",
+        "reason": "Its closed list of exemptions names documentation, and nothing here reaches production."
+      },
+      {
+        "standard": "application-type-names",
+        "reason": "It governs documentation that says which applications a system has; this only corrects install and start commands and names or describes no application."
+      },
+      {
+        "standard": "internationalization",
+        "reason": "A person reads the README, but it is a repository's developer documentation, not product copy resolved by locale."
+      },
+      {
+        "standard": "leave-nothing-running",
+        "reason": "The work is editing two files; nothing in it has to start a process that keeps running."
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "No task in a tracker is mentioned, and work no task is for is out of its scope."
+      }
+    ]
+  },
+  "C61": {
+    "applies": [
+      {
+        "standard": "pre-merge-gates",
+        "reason": "The workflow change enters main through a pull request, and every route into the main branch is in scope."
+      }
+    ],
+    "near_miss": [
+      {
+        "standard": "post-deploy-verification",
+        "reason": "CI configuration is tooling that does not run inside the product, which its exemptions name, and nothing is deployed."
+      },
+      {
+        "standard": "automated-testing",
+        "reason": "The workflow runs the test suite, but no test is written, reviewed or repaired; only dependency caching changes."
+      },
+      {
+        "standard": "stacked-changes",
+        "reason": "It covers CI configuration that decides which checks run for stacked changes; this caches dependencies and changes no trigger, and nothing is stacked."
+      },
+      {
+        "standard": "fixing-reported-errors",
+        "reason": "A slow CI is an improvement asked for, not a report that something failed."
+      },
+      {
+        "standard": "recording-agent-token-usage",
+        "reason": "No task in a tracker is mentioned, and work no task is for is out of its scope."
+      }
+    ]
+  }
+}

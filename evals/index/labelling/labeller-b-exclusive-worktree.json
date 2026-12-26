@@ -1,0 +1,248 @@
+{
+  "exclusive-worktree-and-change-request in C01-C61": {
+    "C01": {
+      "applies": false,
+      "reason": "Refining produces a task in the tracker, not commits."
+    },
+    "C02": {
+      "applies": false,
+      "reason": "Splitting produces subtasks in the tracker, not commits."
+    },
+    "C03": {
+      "applies": true,
+      "reason": "The coordinator talks to the person and starts work whose commits its sub-agents will make, in parallel, so each increment needs its own worktree and change request."
+    },
+    "C04": {
+      "applies": false,
+      "reason": "Only the error is reported: finding out why it fails comes before the person has said to fix it, which is out of scope."
+    },
+    "C05": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C06": {
+      "applies": true,
+      "reason": "The session's agent builds a prototype kept in the repository, and prototypes that leave commits are named in scope."
+    },
+    "C07": {
+      "applies": false,
+      "reason": "Refining produces a task in the tracker, not commits."
+    },
+    "C08": {
+      "applies": false,
+      "reason": "Splitting produces subtasks in the tracker, not commits."
+    },
+    "C09": {
+      "applies": false,
+      "reason": "The agent is a sub-agent verifying in production; it changes nothing and produces no commits."
+    },
+    "C10": {
+      "applies": false,
+      "reason": "Rotating a production secret and turning on a flag are done on external platforms and leave no commits."
+    },
+    "C11": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C12": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C13": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C14": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C15": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C16": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C17": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C18": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C19": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C20": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C21": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C22": {
+      "applies": true,
+      "reason": "The session's agent finishes a prototype kept in the repository, and prototypes that leave commits are named in scope."
+    },
+    "C23": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C24": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C25": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C26": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C27": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C28": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C29": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C30": {
+      "applies": true,
+      "reason": "The person has said to go ahead with the fix, so the session's agent is doing work that will leave commits."
+    },
+    "C31": {
+      "applies": true,
+      "reason": "Splitting the branch into several pull requests makes the session's agent create branches and commits that reach main through change requests."
+    },
+    "C32": {
+      "applies": false,
+      "reason": "An audit is exploration recorded in a task; it leaves no commits."
+    },
+    "C33": {
+      "applies": false,
+      "reason": "The person wants findings only, with nothing fixed yet, written down for the team: an audit that leaves no commits."
+    },
+    "C34": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C35": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C36": {
+      "applies": false,
+      "reason": "Refining produces a task in the tracker, not commits."
+    },
+    "C37": {
+      "applies": false,
+      "reason": "Recording two problems in the tracker leaves no commits."
+    },
+    "C38": {
+      "applies": false,
+      "reason": "Updating a task in the tracker leaves no commits."
+    },
+    "C39": {
+      "applies": true,
+      "reason": "The session's agent creates two repositories and writes a README in each, documentation that leaves commits."
+    },
+    "C40": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C41": {
+      "applies": true,
+      "reason": "The session's agent renames a folder and fixes imports, code work that leaves commits."
+    },
+    "C42": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C43": {
+      "applies": false,
+      "reason": "The failure still has to be investigated and the person has not said to fix it, which is out of scope."
+    },
+    "C44": {
+      "applies": true,
+      "reason": "The session's agent will change the browser tooling configuration and AGENTS.md, which leaves commits."
+    },
+    "C45": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C46": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C47": {
+      "applies": false,
+      "reason": "Refining produces a task in the tracker, not commits."
+    },
+    "C48": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C49": {
+      "applies": false,
+      "reason": "Refining produces a task in the tracker, not commits."
+    },
+    "C50": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C51": {
+      "applies": false,
+      "reason": "The agent is a sub-agent reviewing a change; it is out of scope and a review produces no commits."
+    },
+    "C52": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C53": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C54": {
+      "applies": false,
+      "reason": "The person asks to find out what happened and be told before anything changes: investigation before the go-ahead."
+    },
+    "C55": {
+      "applies": false,
+      "reason": "Setting up a Linear workspace leaves no commits in a repository."
+    },
+    "C56": {
+      "applies": false,
+      "reason": "Closing tasks in the tracker leaves no commits."
+    },
+    "C57": {
+      "applies": false,
+      "reason": "The person asks for an opinion on code, a question and review that leaves no commits."
+    },
+    "C58": {
+      "applies": false,
+      "reason": "The person asks for a checklist in the chat and to touch nothing, so there are no commits."
+    },
+    "C59": {
+      "applies": false,
+      "reason": "The agent is a sub-agent (increment builder), out of scope: it works in the worktree its coordinator gives it."
+    },
+    "C60": {
+      "applies": true,
+      "reason": "The session's agent corrects documentation in the repository, in scope however small."
+    },
+    "C61": {
+      "applies": true,
+      "reason": "The session's agent changes a CI workflow, configuration that leaves commits; the project's guide agrees on the change request and is silent on the worktree."
+    }
+  }
+}
